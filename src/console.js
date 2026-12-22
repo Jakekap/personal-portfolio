@@ -93,12 +93,12 @@ function display(worlds) {
     index = (index + dir + images.length + 1) % (images.length + 1)
     last = ''
   }
-  function update(t, mx, my, press) {
+  function update(t, mx, my, press, slide) {
     const blink = t % 4.9 < 0.15 && t > 1
     const happy = press > 0
     const px = Math.round(mx * 27),
       py = Math.round(-my * 18 + Math.sin(t * 2) * 3)
-    const key = [blink, happy, px, py, Math.floor(t * 2) % 4].join()
+    const key = slide ? slide.key : [blink, happy, px, py, Math.floor(t * 2) % 4].join()
     if (last === key) return
     last = key
     c.fillStyle = '#0b0d11'
@@ -111,7 +111,9 @@ function display(worlds) {
           if (row[i] === '1') c.fillRect(x + i * s, y + j * s, s, s)
     }
     const pic = images[index - 1]
-    if (pic?.naturalWidth) {
+    if (slide) {
+      slide.paint(c, pixels)
+    } else if (pic?.naturalWidth) {
       const scale = Math.max(640 / pic.width, 432 / pic.height)
       c.drawImage(
         pic,
@@ -411,5 +413,7 @@ export function buildConsole(scene, brand, worlds) {
   for (let i = 0; i < 3; i++)
     box(front, white, 0.029, 0.122, 0.01, 0.004, -1.154 + i * 0.061, -1.83, 0.381).rotation.z = -0.4
   parts.forEach(batch)
-  return { model, parts, keys, update: lcd.update, advance: lcd.advance }
+  return { model, parts, keys, red, deep, update: lcd.update, advance: lcd.advance }
 }
+
+export { box, mesh, plastic, texture, face, shell, label }

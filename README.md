@@ -2,7 +2,13 @@
 
 Portafolio bilingüe construido con React, Vite, Three.js, GSAP ScrollTrigger y Web Audio. Arrastra la consola para girarla y pulsa un lado u otro para cambiar la pantalla. También puedes usar las teclas A y B o las flechas del teclado. Al hacer scroll se separan la placa, la carcasa y los mandos. Cada categoría abre la galería filtrada. La pausa y las preferencias de movimiento reducido permiten saltar directamente al contenido.
 
-Los navegadores con WebGL 2 renderizan el modelo de `src/console.js` y la escena de `src/machine.js`. Si el sistema no dispone de WebGL, se muestran dos vistas prerenderizadas de ese mismo modelo, sin rotación libre ni cambio de pantalla. El sonido se activa bajo demanda.
+La consola acompaña el recorrido en un único lienzo WebGL 2. El sonido se activa bajo demanda.
+
+- **Proyectos** carga un cartucho al desplazarte, pasar el puntero sobre una ficha o usar las flechas laterales. Las teclas A y B y las flechas del teclado también cambian el proyecto. Pulsa la consola para abrirlo. La pantalla utiliza la portada local o, si falta o es externa, el título y el número del proyecto.
+- **Sobre mí** muestra una credencial con la foto y el nombre guardados en el editor. Pulsa la credencial para ampliarla y elige una tecnología para verla en la consola.
+- **Contacto** abre el programa de correo al pulsar la consola. El botón para copiar la dirección muestra una marca de confirmación en pantalla cuando se completa la copia.
+
+El modelo vive en `src/console.js`. La cámara y la interacción se gestionan en `src/machine.js` y `src/journey.js`. Los accesorios se generan en `src/props.js`. Si el sistema no dispone de WebGL 2, se muestran vistas estáticas de la consola y la foto. La galería, el CV y los enlaces de contacto siguen disponibles.
 
 ## Editar en Windows
 

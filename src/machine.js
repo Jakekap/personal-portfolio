@@ -1,3 +1,4 @@
+import { journey } from './journey'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { buildConsole, batch } from './console'
@@ -174,6 +175,7 @@ export function mount(canvas, stage, data, control) {
   const reflections = lighting(renderer, scene)
   const machine = buildConsole(scene, data.brand, data.worlds)
   const { model, parts, keys } = machine
+  const position = journey(scene, machine, control, data)
   const accents = satellites(scene),
     dust = particles(scene)
   const shadow = stage.querySelector('.floor')
@@ -229,9 +231,10 @@ export function mount(canvas, stage, data, control) {
     }
   }
   function start(e) {
-    if (e.button !== 0 || !e.isPrimary || control.progress > 0.16) return
+    if (e.target.closest('a,button') || e.button !== 0 || !e.isPrimary || control.progress > 0.16)
+      return
     move(e)
-    canvas.setPointerCapture(e.pointerId)
+    stage.setPointerCapture(e.pointerId)
     down = { x: e.clientX, y: e.clientY, distance: 0 }
     vx = vy = 0
   }
@@ -245,8 +248,12 @@ export function mount(canvas, stage, data, control) {
     }
     down = null
   }
+  control.tap = () => {
+    if (!control.paused) pressed = 0.34
+    wake()
+  }
   control.press = (direction) => {
-    pressed = 0.4
+    control.tap()
     machine.advance(direction)
     window.dispatchEvent(new Event('console-press'))
     wake()
@@ -258,6 +265,7 @@ export function mount(canvas, stage, data, control) {
       event.metaKey ||
       event.ctrlKey ||
       !active ||
+      stage.getBoundingClientRect().bottom < innerHeight * 0.5 ||
       control.progress > 0.1 ||
       document.querySelector('dialog[open]') ||
       event.target.closest('input,textarea,select')
@@ -277,9 +285,10 @@ export function mount(canvas, stage, data, control) {
       cursor.set(0, 0)
     }
     const t = (elapsed += paused ? 0 : dt)
-    const p = paused ? 0 : control.progress
+    const pastHero = stage.parentElement.getBoundingClientRect().bottom <= H + 1
+    const p = paused ? Number(scrollY >= H * 0.5) : pastHero ? 1 : control.progress
     const open = ease(p, 0.06, 0.36) * (1 - ease(p, 0.62, 0.834))
-    const zoom = ease(p, 0.79, 1)
+    const zoom = ease(p, 0.715, 0.83) * (1 - ease(p, 0.83, 1)) * 0.22
     if (!down) {
       yaw += vx
       pitch += vy
@@ -313,6 +322,7 @@ export function mount(canvas, stage, data, control) {
       ) *
         (1 + zoom * 0.7),
     )
+    model.position.x = model.position.z = 0
     model.position.y =
       -2.2 * entrance -
       view * (mobile ? 0.013 : 0.087) * intro +
@@ -329,10 +339,12 @@ export function mount(canvas, stage, data, control) {
     keys.forEach((key, i) => {
       key.position.z = 0.517 - Math.min(1, pressed * 5) * 0.076 * (i ? 1 : 0.56)
     })
-    machine.update(t, mx, my, pressed)
+    const screen = position(cam, t, dt, p, W, H, view, mx, my)
+    machine.update(t, mx, my, pressed, screen)
     pressed = Math.max(0, pressed - dt)
-    shadow.style.transform =
-      'translate(-50%,0) scale(' + (0.97 + 0.04 * Math.sin(t * 1.65) + open * 0.5) + ')'
+    if (p < 1)
+      shadow.style.transform =
+        'translate(-50%,0) scale(' + (0.97 + 0.04 * Math.sin(t * 1.65) + open * 0.5) + ')'
     shadow.style.opacity = 0.32 * (1 - zoom) * (mobile ? 1 - open : 1)
     dust.p.value = p
     dust.clock.value = t
@@ -350,34 +362,44 @@ export function mount(canvas, stage, data, control) {
   function wake() {
     if (!frame && active && !document.hidden) frame = requestAnimationFrame(draw)
   }
-  const observer = new IntersectionObserver(([entry]) => {
-    active = entry.isIntersecting
+  const observer = new MutationObserver(() => {
+    active = !document.querySelector('dialog[open]')
     wake()
   })
   const ro = new ResizeObserver(resize)
   control.wake = wake
   window.addEventListener('pointermove', move)
   window.addEventListener('keydown', keysDown)
-  canvas.addEventListener('pointerdown', start)
-  canvas.addEventListener('pointerup', release)
-  canvas.addEventListener('pointercancel', release)
+  stage.addEventListener('pointerdown', start)
+  stage.addEventListener('pointerup', release)
+  stage.addEventListener('pointercancel', release)
   document.addEventListener('visibilitychange', wake)
-  observer.observe(stage)
+  observer.observe(document.body, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['open'],
+    childList: true,
+  })
+  window.addEventListener('scroll', wake)
+  document.addEventListener('load', wake, true)
   ro.observe(stage)
   resize()
   return () => {
     stage.onpointerover = stage.onpointerout = null
     cancelAnimationFrame(frame)
     observer.disconnect()
+    window.removeEventListener('scroll', wake)
+    document.removeEventListener('load', wake, true)
     ro.disconnect()
     window.removeEventListener('keydown', keysDown)
     window.removeEventListener('pointermove', move)
     document.removeEventListener('visibilitychange', wake)
-    canvas.removeEventListener('pointerdown', start)
-    canvas.removeEventListener('pointerup', release)
-    canvas.removeEventListener('pointercancel', release)
+    stage.removeEventListener('pointerdown', start)
+    stage.removeEventListener('pointerup', release)
+    stage.removeEventListener('pointercancel', release)
     const cleanup = new Set()
     scene.traverse((obj) => {
+      if (obj.isInstancedMesh) cleanup.add(obj)
       if (obj.geometry) cleanup.add(obj.geometry)
       if (obj.material) {
         cleanup.add(obj.material)

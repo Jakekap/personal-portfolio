@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef, useLayoutEffect } from 'react'
 import {
   ArrowUpRight,
   ArrowRight,
@@ -16,7 +16,7 @@ import {
 import Hero, { Header } from './Hero'
 import { categories, video, translated } from './shared'
 import './style.css'
-import { useMotion, tilt, untilt, ArcadeMark } from './Motion'
+import { useMotion, tilt, untilt } from './Motion'
 
 function Link({ href, children, className }) {
   return (
@@ -153,70 +153,213 @@ function Project({ p, es, next, close }) {
     </dialog>
   )
 }
-function Work({ projects, es, category, setCategory, open, paused }) {
+function Work({ projects, es, category, setCategory, open, paused, controller }) {
   const [list, view] = useState(false)
   useMotion(category, list, paused)
   const items = projects.filter((p) => !category || p.category === category)
   const filters = Object.entries(categories).filter(([k]) => projects.some((p) => p.category === k))
+  const gallery = useRef(),
+    stops = useRef([])
+  const [current, select] = useState(0)
+  const index = Math.min(current, items.length - 1)
+  const active = items[index]
+  useLayoutEffect(() => {
+    const root = gallery.current
+    function follow() {
+      const { top, bottom } = root.getBoundingClientRect()
+      if (top > innerHeight || bottom < 0) return
+      const nearest = stops.current.reduce(
+        (best, y, i, all) => (Math.abs(top + y) < Math.abs(top + all[best]) ? i : best),
+        0,
+      )
+      select(nearest)
+    }
+    // Measure untransformed card positions. Give both cards of a pair a turn
+    // on the LCD, and keep the active card below the mobile console.
+    function measure() {
+      const cards = [...root.querySelectorAll('.project')]
+      const pinned =
+        getComputedStyle(root).display === 'block' ? root.querySelector('.station').offsetHeight : 0
+      const center = (innerHeight + 68 + pinned) / 2
+      const distance = Math.max(0, root.offsetHeight - innerHeight)
+      const last = cards.length - 1
+      const gap = Math.min(55, distance / Math.max(1, last))
+      stops.current = cards.map((card, i) => {
+        if (!i) return 0
+        if (i === last) return distance
+        const row = card.offsetTop
+        const phase =
+          cards[i + 1]?.offsetTop === row ? 0.26 : cards[i - 1]?.offsetTop === row ? 0.74 : 0.5
+        const target = row + phase * card.offsetHeight - center
+        return Math.max(i * gap, Math.min(distance - (last - i) * gap, target))
+      })
+      follow()
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(root)
+    measure()
+    window.addEventListener('resize', measure)
+    window.addEventListener('scroll', follow)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', measure)
+      window.removeEventListener('scroll', follow)
+    }
+  }, [category, list, items.length])
+  useLayoutEffect(() => {
+    const machine = controller.current
+    machine.project = active
+    machine.number = index + 1
+    machine.wake?.()
+  }, [active, index, controller])
+  useEffect(() => {
+    function onKey(e) {
+      if (
+        items.length < 2 ||
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.repeat ||
+        document.querySelector('dialog[open]') ||
+        e.target.closest('input,textarea,select')
+      )
+        return
+      const { top, bottom } = gallery.current.getBoundingClientRect()
+      if (top > innerHeight * 0.2 || bottom < innerHeight * 0.82) return
+      if (e.key === 'ArrowRight' || e.code === 'KeyA') step(1)
+      if (e.key === 'ArrowLeft' || e.code === 'KeyB') step(-1)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [index, items.length, category, list])
+  function step(dir) {
+    const target = (index + items.length + dir) % items.length
+    const bounds = gallery.current.getBoundingClientRect()
+    window.scrollTo({
+      top: scrollY + bounds.top + stops.current[target],
+      behavior: 'instant',
+    })
+    select(target)
+    controller.current.tap?.()
+    window.dispatchEvent(new Event('console-press'))
+  }
   return (
-    <section className='section work' id='work'>
-      <h2>
-        {es ? 'Proyectos' : 'Work'}
-        <sup>({String(projects.length).padStart(2, '0')})</sup>
-      </h2>
-      <div className='toolbar'>
-        <div className='filters'>
-          {[['', ['Todo', 'All']], ...filters].map(([k, labels]) => (
-            <button key={k} aria-pressed={category === k} onClick={() => setCategory(k)}>
-              {labels[es ? 0 : 1]}
+    <section className='section work' id='work' ref={gallery}>
+      <div className='station'>
+        <button
+          className='slot deckSlot'
+          disabled={!active}
+          aria-label={(es ? 'Abrir ' : 'Open ') + (active?.title || '')}
+          onClick={() => active && open(active)}
+        >
+          <img className='backup' src='/worlds/console.webp' alt='' />
+        </button>
+        {active && (
+          <div className='deckBar'>
+            {items.length > 1 && (
+              <button
+                className='circle'
+                aria-label={es ? 'Proyecto anterior' : 'Previous project'}
+                onClick={() => step(-1)}
+              >
+                <ArrowLeft />
+              </button>
+            )}
+            <button className='loaded' aria-live='polite' onClick={() => open(active)}>
+              <span className='mono'>
+                {String(index + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
+              </span>
+              <strong key={active.id}>
+                {active.title} <ArrowUpRight size={18} />
+              </strong>
+            </button>
+            {items.length > 1 && (
+              <button
+                className='circle'
+                aria-label={es ? 'Proyecto siguiente' : 'Next project'}
+                onClick={() => step(1)}
+              >
+                <ArrowRight />
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+      <div className='library'>
+        <h2>
+          {es ? 'Proyectos' : 'Work'}
+          <sup>({String(projects.length).padStart(2, '0')})</sup>
+        </h2>
+        <div className='toolbar'>
+          <div className='filters'>
+            {[['', ['Todo', 'All']], ...filters].map(([k, labels]) => (
+              <button key={k} aria-pressed={category === k} onClick={() => setCategory(k)}>
+                {labels[es ? 0 : 1]}
+              </button>
+            ))}
+          </div>
+          <div className='views'>
+            <button
+              aria-label={es ? 'Cuadrícula' : 'Grid'}
+              aria-pressed={!list}
+              onClick={() => view(false)}
+            >
+              <LayoutGrid size={19} />
+            </button>
+            <button
+              aria-label={es ? 'Lista' : 'List'}
+              aria-pressed={list}
+              onClick={() => view(true)}
+            >
+              <List size={21} />
+            </button>
+          </div>
+        </div>
+        <div className={list ? 'rows' : 'grid'} key={category + list}>
+          {items.map((p, i) => (
+            <button
+              key={p.id}
+              onPointerMove={tilt}
+              onPointerLeave={untilt}
+              className='project'
+              data-loaded={index === i}
+              onPointerEnter={(event) => {
+                if (event.pointerType !== 'touch') select(i)
+              }}
+              onFocus={() => select(i)}
+              onClick={() => open(p)}
+              style={{ '--order': i }}
+            >
+              <span className='cover'>
+                <Visual src={p.media[0]} title={p.title} />
+                <i className='peek' aria-hidden='true'>
+                  <ArrowUpRight />
+                </i>
+              </span>
+              <span className='projectName'>
+                <small className='mono'>{String(i + 1).padStart(2, '0')}</small>
+                {p.title}
+              </span>
+              <span className='info mono'>
+                {categories[p.category][es ? 0 : 1]} <span>/</span> {p.year}
+              </span>
+              <ArrowUpRight />
             </button>
           ))}
         </div>
-        <div className='views'>
-          <button
-            aria-label={es ? 'Cuadrícula' : 'Grid'}
-            aria-pressed={!list}
-            onClick={() => view(false)}
-          >
-            <LayoutGrid size={19} />
-          </button>
-          <button aria-label={es ? 'Lista' : 'List'} aria-pressed={list} onClick={() => view(true)}>
-            <List size={21} />
-          </button>
-        </div>
-      </div>
-      <div className={list ? 'rows' : 'grid'} key={category}>
-        {items.map((p, i) => (
-          <button
-            key={p.id}
-            onPointerMove={tilt}
-            onPointerLeave={untilt}
-            className='project'
-            onClick={() => open(p)}
-            style={{ '--order': i }}
-          >
-            <span className='cover'>
-              <Visual src={p.media[0]} title={p.title} />
-              <i className='peek' aria-hidden='true'>
-                <ArrowUpRight />
-              </i>
-            </span>
-            <span className='projectName'>
-              <small className='mono'>{String(i + 1).padStart(2, '0')}</small>
-              {p.title}
-            </span>
-            <span className='info mono'>
-              {categories[p.category][es ? 0 : 1]} <span>/</span> {p.year}
-            </span>
-            <ArrowUpRight />
-          </button>
-        ))}
       </div>
     </section>
   )
 }
-function Profile({ data, es, t, paused }) {
+function Profile({ data, es, t, controller }) {
   const [copied, set] = useState(false)
+  const [inspect, zoom] = useState(false)
+  const [skill, show] = useState('')
+  useLayoutEffect(() => {
+    const machine = controller.current
+    Object.assign(machine, { inspect, skill, copied })
+    machine.wake?.()
+  }, [inspect, skill, copied, controller])
   async function copy() {
     try {
       await navigator.clipboard.writeText(data.email)
@@ -229,24 +372,44 @@ function Profile({ data, es, t, paused }) {
   return (
     <>
       <section id='about' className='section about'>
-        <div>
+        <div className='station'>
+          <button
+            className='slot bioSlot'
+            aria-label={data.given + ' ' + data.family}
+            aria-pressed={inspect}
+            onClick={() => zoom(!inspect)}
+          >
+            <img
+              className='backup'
+              src={data.portrait}
+              loading='lazy'
+              alt={data.given + ' ' + data.family}
+            />
+            <span className='mono'>
+              {inspect ? <Minimize2 size={16} /> : <Maximize2 size={16} />}{' '}
+              {inspect ? (es ? 'Reducir' : 'Shrink') : es ? 'Ampliar ficha' : 'Enlarge ID'}
+            </span>
+          </button>
+        </div>
+        <div className='profile'>
           <h2>
             {es ? 'Sobre mí' : 'About me'}
             <b>.</b>
           </h2>
-          <div className='portrait' onPointerMove={tilt} onPointerLeave={untilt}>
-            <img loading='lazy' src={data.portrait} alt={data.given + ' ' + data.family} />
-            <span className='mono'>
-              {data.given} {data.family} <img src='/jk.svg' alt='' />
-            </span>
-          </div>
-        </div>
-        <div className='profile'>
           <p>{t(data.bio)}</p>
           {data.skills && (
             <div className='skills'>
               {data.skills.split(',').map((s, i) => (
-                <span key={i}>{s.trim()}</span>
+                <button
+                  key={i}
+                  aria-pressed={skill === s.trim()}
+                  onClick={() => {
+                    zoom(false)
+                    show(skill === s.trim() ? '' : s.trim())
+                  }}
+                >
+                  {s.trim()}
+                </button>
               ))}
             </div>
           )}
@@ -268,22 +431,26 @@ function Profile({ data, es, t, paused }) {
         </div>
       </section>
       <footer className='section' id='contact'>
-        <ArcadeMark paused={paused} />
-        <h2>
-          <a href={'mailto:' + data.email}>
-            {t(data.contact)}
-            <ArrowUpRight strokeWidth={1.25} />
-          </a>
-        </h2>
-        <div className='mail'>
-          <a href={'mailto:' + data.email}>{data.email}</a>
-          <button
-            className='circle'
-            aria-label={es ? 'Copiar correo' : 'Copy email'}
-            onClick={copy}
-          >
-            {copied ? <Check /> : <Copy />}
-          </button>
+        <a className='slot sendSlot' href={'mailto:' + data.email} aria-label={data.email}>
+          <img className='backup' src='/worlds/console.webp' alt='' />
+        </a>
+        <div className='invitation'>
+          <h2>
+            <a href={'mailto:' + data.email}>
+              {t(data.contact)}
+              <ArrowUpRight strokeWidth={1.25} />
+            </a>
+          </h2>
+          <div className='mail'>
+            <a href={'mailto:' + data.email}>{data.email}</a>
+            <button
+              className='circle'
+              aria-label={es ? 'Copiar correo' : 'Copy email'}
+              onClick={copy}
+            >
+              {copied ? <Check /> : <Copy />}
+            </button>
+          </div>
         </div>
         <div className='base'>
           <span>
@@ -316,10 +483,24 @@ export default function App({ data, preview = false }) {
   const [lang, language] = useState(() =>
     preview ? data.lang : localStorage.getItem('jk-lang') || data.lang,
   )
+  const controller = useRef({ progress: 0 })
   const [category, setCategory] = useState('')
   const [id, choose] = useState('')
   const [phase, setPhase] = useState(0)
   const [paused, pause] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  // Collapsing the pinned intro must not move the reader to another section.
+  const bookmark = useRef(null)
+  function toggleMotion() {
+    const top = document.getElementById('work').getBoundingClientRect().top
+    bookmark.current = top < innerHeight * 0.5 ? top : null
+    pause(!paused)
+  }
+  useLayoutEffect(() => {
+    if (bookmark.current === null) return
+    const top = document.getElementById('work').getBoundingClientRect().top
+    window.scrollBy({ top: top - bookmark.current, behavior: 'instant' })
+    bookmark.current = null
+  }, [paused])
   const projects = data.projects.filter((p) => !p.hidden)
   const selected = projects.find((p) => p.id === id)
   const es = lang === 'es'
@@ -372,7 +553,7 @@ export default function App({ data, preview = false }) {
       <Header
         phase={phase}
         paused={paused}
-        toggle={() => pause(!paused)}
+        toggle={toggleMotion}
         data={data}
         es={es}
         onLanguage={() => {
@@ -383,6 +564,7 @@ export default function App({ data, preview = false }) {
       />
       <main>
         <Hero
+          controller={controller}
           data={data}
           lang={lang}
           projects={projects}
@@ -392,6 +574,7 @@ export default function App({ data, preview = false }) {
           setPhase={setPhase}
         />
         <Work
+          controller={controller}
           projects={projects}
           paused={paused}
           es={es}
@@ -399,7 +582,7 @@ export default function App({ data, preview = false }) {
           setCategory={setCategory}
           open={open}
         />
-        <Profile data={data} es={es} t={t} paused={paused} />
+        <Profile data={data} es={es} t={t} controller={controller} />
       </main>
       {selected && (
         <Project

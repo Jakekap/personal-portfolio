@@ -68,12 +68,21 @@ export function Header({ data, es, onLanguage, phase, paused, toggle }) {
   )
 }
 
-export default function Hero({ data, lang, paused, phase, setPhase, projects, onFilter }) {
+export default function Hero({
+  data,
+  lang,
+  paused,
+  phase,
+  setPhase,
+  projects,
+  onFilter,
+  controller: state,
+}) {
   const es = lang === 'es',
     t = (v) => translated(v, lang)
   const host = useRef(),
     canvas = useRef()
-  const state = useRef({ progress: 0, paused })
+
   const [failed, fail] = useState(false)
 
   useEffect(() => {
@@ -128,7 +137,9 @@ export default function Hero({ data, lang, paused, phase, setPhase, projects, on
           start: 'top top',
           end: 'bottom bottom',
           scrub: 0.28,
-          invalidateOnRefresh: true,
+          onRefresh: (self) => {
+            control.progress = self.progress
+          },
         },
         onUpdate: () => {
           const p = tl.progress()
@@ -151,12 +162,12 @@ export default function Hero({ data, lang, paused, phase, setPhase, projects, on
           0.237,
         )
         .to('.annotations', { autoAlpha: 0, duration: 0.086 }, 0.64)
-        .to('.fadeToWork', { opacity: 1, duration: 0.11 }, 0.89)
+        .to('.fadeToWork', { opacity: 1, duration: 0.18 }, 0.82)
         .fromTo(
           wrapper.nextElementSibling,
           { clipPath: 'inset(100svh 0px 0px)' },
-          { clipPath: 'inset(0svh 0px 0px)', duration: 0.11, ease: 'power2.out' },
-          0.89,
+          { clipPath: 'inset(0svh 0px 0px)', duration: 0.125, ease: 'power2.out' },
+          0.875,
         )
       if (failed) {
         tl.to('.stillProduct', { rotate: -16, scale: 0.76, opacity: 0, duration: 0.24 }, 0.055)
@@ -179,6 +190,7 @@ export default function Hero({ data, lang, paused, phase, setPhase, projects, on
       id='home'
       className={'hero' + (failed ? ' fallback' : '') + (paused ? ' paused' : '')}
     >
+      <canvas ref={canvas} className='machine' aria-hidden='true' />
       <div className='poster'>
         <h1 className='wordmark' aria-label={data.brand}>
           <svg viewBox='0 0 1200 240' preserveAspectRatio='none' aria-hidden='true'>
@@ -188,7 +200,7 @@ export default function Hero({ data, lang, paused, phase, setPhase, projects, on
           </svg>
         </h1>
         <div className='floor' />
-        <canvas ref={canvas} className='machine' aria-hidden='true' />
+
         {failed && (
           <>
             <img className='stillProduct' alt='' src='/worlds/console.webp' />
