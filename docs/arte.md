@@ -1,6 +1,6 @@
-# Escenas de portada
+# Imágenes para la pantalla de la consola
 
-Se generaron con la herramienta integrada de imágenes y se codificaron como WebP con Sharp. El eclipse fue la referencia visual para las otras dos escenas. Las escenas son parte del diseño del sitio y no se presentan como proyectos de Christian.
+Se generaron con la herramienta integrada de imágenes y se codificaron como WebP con Sharp. El eclipse fue la referencia visual para las otras dos escenas. Estas imágenes aparecen al tocar el modelo en 3D y no se presentan como proyectos de Christian.
 
 ## public/worlds/eclipse.webp
 

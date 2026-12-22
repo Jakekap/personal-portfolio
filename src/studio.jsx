@@ -393,13 +393,13 @@ function Studio({ initial }) {
                 <div className='pair'>
                   {text('role', 'Profesión')}
                   {text('specialty', 'Especialidad')}
-                  {text('eyebrow', 'Etiqueta junto al año')}
+                  {text('eyebrow', 'Etiqueta de edición')}
                   {text('cta', 'Botón principal')}
                 </div>
               </section>
               <Media
                 {...media}
-                title='Escenas'
+                title='Imágenes de la pantalla 3D'
                 images
                 items={data.worlds}
                 change={(value) => edit(() => (data.worlds = value))}

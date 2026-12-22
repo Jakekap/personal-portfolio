@@ -6,12 +6,18 @@ const data = JSON.parse(await readFile('content.json', 'utf8'))
 validate(data)
 data.projects = data.projects.filter((p) => !p.hidden)
 await build()
-for (const src of new Set(['/jk.svg', ...files(data).filter(localFile)])) {
+for (const src of new Set([
+  '/jk.svg',
+  '/worlds/console.webp',
+  '/worlds/parts.webp',
+  ...files(data).filter(localFile),
+])) {
   await mkdir(dirname('dist' + src), { recursive: true })
   await copyFile('public' + src, 'dist' + src)
 }
 await writeFile('dist/.nojekyll', '')
 for (const [font, dir] of [
+  ['anton', '@fontsource/anton'],
   ['geist', '@fontsource-variable/geist'],
   ['plex', '@fontsource/ibm-plex-mono'],
 ]) {

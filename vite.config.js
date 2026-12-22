@@ -33,7 +33,7 @@ export default defineConfig({
             ].join(' · '),
           )
           const desc = escape(translated(d.bio, d.lang))
-          const image = escape(new URL(d.worlds[0], 'https://jakekap.github.io').href)
+          const image = escape(new URL('/worlds/console.webp', 'https://jakekap.github.io').href)
           return html
             .replace('lang="es"', 'lang="' + d.lang + '"')
             .replace('<!--portfolio-meta-->', () =>
@@ -44,7 +44,6 @@ export default defineConfig({
                 '<meta property="og:description" content="' + desc + '">',
                 '<meta property="og:image" content="' + image + '">',
                 '<meta name="twitter:card" content="summary_large_image">',
-                '<link rel="preload" as="image" href="' + escape(d.worlds[0]) + '">',
               ].join('\n'),
             )
         },

@@ -16,6 +16,7 @@ import {
 import Hero, { Header } from './Hero'
 import { categories, video, translated } from './shared'
 import './style.css'
+import { useMotion, tilt, untilt, ArcadeMark } from './Motion'
 
 function Link({ href, children, className }) {
   return (
@@ -152,8 +153,9 @@ function Project({ p, es, next, close }) {
     </dialog>
   )
 }
-function Work({ projects, es, category, setCategory, open }) {
+function Work({ projects, es, category, setCategory, open, paused }) {
   const [list, view] = useState(false)
+  useMotion(category, list, paused)
   const items = projects.filter((p) => !category || p.category === category)
   const filters = Object.entries(categories).filter(([k]) => projects.some((p) => p.category === k))
   return (
@@ -185,11 +187,24 @@ function Work({ projects, es, category, setCategory, open }) {
       </div>
       <div className={list ? 'rows' : 'grid'} key={category}>
         {items.map((p, i) => (
-          <button key={p.id} className='project' onClick={() => open(p)} style={{ '--order': i }}>
+          <button
+            key={p.id}
+            onPointerMove={tilt}
+            onPointerLeave={untilt}
+            className='project'
+            onClick={() => open(p)}
+            style={{ '--order': i }}
+          >
             <span className='cover'>
               <Visual src={p.media[0]} title={p.title} />
+              <i className='peek' aria-hidden='true'>
+                <ArrowUpRight />
+              </i>
             </span>
-            <span className='projectName'>{p.title}</span>
+            <span className='projectName'>
+              <small className='mono'>{String(i + 1).padStart(2, '0')}</small>
+              {p.title}
+            </span>
             <span className='info mono'>
               {categories[p.category][es ? 0 : 1]} <span>/</span> {p.year}
             </span>
@@ -200,7 +215,7 @@ function Work({ projects, es, category, setCategory, open }) {
     </section>
   )
 }
-function Profile({ data, es, t }) {
+function Profile({ data, es, t, paused }) {
   const [copied, set] = useState(false)
   async function copy() {
     try {
@@ -219,7 +234,12 @@ function Profile({ data, es, t }) {
             {es ? 'Sobre mí' : 'About me'}
             <b>.</b>
           </h2>
-          <img loading='lazy' src={data.portrait} alt={data.given + ' ' + data.family} />
+          <div className='portrait' onPointerMove={tilt} onPointerLeave={untilt}>
+            <img loading='lazy' src={data.portrait} alt={data.given + ' ' + data.family} />
+            <span className='mono'>
+              {data.given} {data.family} <img src='/jk.svg' alt='' />
+            </span>
+          </div>
         </div>
         <div className='profile'>
           <p>{t(data.bio)}</p>
@@ -248,6 +268,7 @@ function Profile({ data, es, t }) {
         </div>
       </section>
       <footer className='section' id='contact'>
+        <ArcadeMark paused={paused} />
         <h2>
           <a href={'mailto:' + data.email}>
             {t(data.contact)}
@@ -297,6 +318,7 @@ export default function App({ data, preview = false }) {
   )
   const [category, setCategory] = useState('')
   const [id, choose] = useState('')
+  const [phase, setPhase] = useState(0)
   const [paused, pause] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
   const projects = data.projects.filter((p) => !p.hidden)
   const selected = projects.find((p) => p.id === id)
@@ -348,6 +370,9 @@ export default function App({ data, preview = false }) {
   return (
     <>
       <Header
+        phase={phase}
+        paused={paused}
+        toggle={() => pause(!paused)}
         data={data}
         es={es}
         onLanguage={() => {
@@ -357,15 +382,24 @@ export default function App({ data, preview = false }) {
         }}
       />
       <main>
-        <Hero data={data} lang={lang} paused={paused} toggle={() => pause(!paused)} />
+        <Hero
+          data={data}
+          lang={lang}
+          projects={projects}
+          onFilter={setCategory}
+          paused={paused}
+          phase={phase}
+          setPhase={setPhase}
+        />
         <Work
           projects={projects}
+          paused={paused}
           es={es}
           category={category}
           setCategory={setCategory}
           open={open}
         />
-        <Profile data={data} es={es} t={t} />
+        <Profile data={data} es={es} t={t} paused={paused} />
       </main>
       {selected && (
         <Project

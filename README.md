@@ -1,6 +1,8 @@
 # Jakekap · Portafolio de Christian Andrade
 
-Web estática en español e inglés con React, Vite, Canvas 2D, Web Animations y Web Audio. La portada permite cambiar de escena con las flechas, deslizando el dedo o manteniendo pulsado el paisaje. El sonido se activa bajo demanda.
+Portafolio bilingüe construido con React, Vite, Three.js, GSAP ScrollTrigger y Web Audio. Arrastra la consola para girarla y pulsa un lado u otro para cambiar la pantalla. También puedes usar las teclas A y B o las flechas del teclado. Al hacer scroll se separan la placa, la carcasa y los mandos. Cada categoría abre la galería filtrada. La pausa y las preferencias de movimiento reducido permiten saltar directamente al contenido.
+
+Los navegadores con WebGL 2 renderizan el modelo de `src/console.js` y la escena de `src/machine.js`. Si el sistema no dispone de WebGL, se muestran dos vistas prerenderizadas de ese mismo modelo, sin rotación libre ni cambio de pantalla. El sonido se activa bajo demanda.
 
 ## Editar en Windows
 
@@ -11,7 +13,7 @@ Abre **Abrir estudio.cmd** con doble clic. En una instalación nueva necesitas N
 
 1. Elige **Portada**, **Proyectos**, **Perfil** o **Contacto**. Cambia entre ES y EN para editar los textos traducibles. El idioma inicial de los visitantes se elige en Portada.
 2. En Proyectos, pulsa la miniatura para abrir una ficha. Las flechas ordenan los proyectos o sus archivos. El ojo permite ocultar un proyecto. El primer archivo de cada ficha se usa como portada.
-3. Arrastra imágenes, GIF, MP4 o WebM de hasta 48 MB. Para YouTube usa el campo de enlace del proyecto. Para los fondos elige paisajes con espacio para el nombre a la izquierda y el motivo principal a la derecha.
+3. Arrastra imágenes, GIF, MP4 o WebM de hasta 48 MB. Para YouTube usa el campo de enlace del proyecto. En Portada puedes elegir qué imágenes aparecen al pulsar la pantalla de la consola. Usa archivos locales o URLs que permitan el uso de la imagen en un canvas externo mediante CORS.
 4. **Vista previa** abre una copia del borrador en otra pestaña. **Guardar** escribe en `content.json`. El estado anterior queda en `.studio/previous.json` hasta el siguiente guardado. Para restaurarlo, copia el archivo sobre `content.json` y recarga.
 5. **Preparar Pages** compila y actualiza la carpeta local `../jakekap.github.io`. Revisa el resultado antes de publicar. El botón no hace commit ni push.
 
@@ -35,4 +37,4 @@ El repositorio de publicación conserva `.portfolio-files.json`, que identifica 
 
 El panel y sus rutas de escritura solo existen en desarrollo y aceptan solicitudes locales. Evita exponer el servidor de desarrollo mediante túneles. En producción los visitantes pueden contactar por correo o copiar la dirección, sin formularios de terceros.
 
-Las escenas de portada se documentan en [Dirección de arte](docs/arte.md). Las fuentes Geist e IBM Plex Mono se sirven localmente con sus licencias.
+Las imágenes de la pantalla de la consola se documentan en [Dirección de arte](docs/arte.md). Las fuentes Anton, Geist e IBM Plex Mono se sirven localmente con sus licencias.

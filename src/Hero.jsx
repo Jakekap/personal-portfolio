@@ -1,27 +1,18 @@
-import { useState, useEffect, useRef } from 'react'
-import { ArrowUpRight, ArrowDown, ArrowLeft, ArrowRight, Menu, X, Fingerprint } from 'lucide-react'
-import { Embers, AtmosphereControls } from './Atmosphere'
-import { translated } from './shared'
+import { useState, useRef, useLayoutEffect, useEffect } from 'react'
+import { ArrowUpRight, ArrowDown, Menu, X, Rotate3D } from 'lucide-react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { AtmosphereControls } from './Atmosphere'
+import { translated, categories } from './shared'
+gsap.registerPlugin(ScrollTrigger)
+const partByCategory = { web: 1, '3d': 0, games: 4, pixel: 3, illustration: 2, motion: 3 }
 
-export function Header({ data, es, onLanguage }) {
+export function Header({ data, es, onLanguage, phase, paused, toggle }) {
   const [open, menu] = useState(false),
-    [section, setSection] = useState('home'),
-    [scrolled, setScrolled] = useState(false)
-  const items = {
-    home: es ? 'Inicio' : 'Home',
-    work: es ? 'Proyectos' : 'Work',
-    about: es ? 'Sobre mí' : 'About',
-  }
+    [scrolled, setScroll] = useState(false)
   useEffect(() => {
     function scroll() {
-      setScrolled(scrollY > 48)
-      let current = 'home'
-      for (const id of ['work', 'about', 'contact']) {
-        if (document.getElementById(id).getBoundingClientRect().top < innerHeight * 0.38)
-          current = id
-      }
-      if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) current = 'contact'
-      setSection(current)
+      setScroll(window.scrollY > window.innerHeight * 0.28)
     }
     function close(e) {
       if (e.key === 'Escape') menu(false)
@@ -41,36 +32,33 @@ export function Header({ data, es, onLanguage }) {
         if (e.target.closest('a')) menu(false)
       }}
     >
-      <a href='#home' className='brand'>
+      <a className='brand' href='#home'>
         <img src='/jk.svg' alt='' />
         {data.brand}
         <sup>®</sup>
       </a>
-      <nav className={open ? 'open' : ''} id='menu'>
-        {Object.entries(items).map(([id, label]) => (
-          <a key={id} aria-current={section === id ? 'location' : undefined} href={'#' + id}>
-            {label}
-          </a>
-        ))}
+      <nav id='menu' className={open ? 'open' : ''}>
+        <a href='#work'>{es ? 'Proyectos' : 'Work'}</a>
+        <a href='#about'>{es ? 'Sobre mí' : 'About'}</a>
+        <a href='#contact'>
+          {es ? 'Contacto' : 'Contact'} <ArrowUpRight size={16} />
+        </a>
       </nav>
+      <AtmosphereControls es={es} scene={phase} paused={paused} toggle={toggle} />
       <div className='rightNav'>
         <button
-          className='language'
+          className='language mono'
           aria-label={es ? 'Switch to English' : 'Cambiar a español'}
           onClick={onLanguage}
         >
-          <span className={es ? 'active' : ''}>ES</span>
-          <b>/</b>
-          <span className={!es ? 'active' : ''}>EN</span>
+          <span className={es ? 'chosen' : ''}>ES</span> /{' '}
+          <span className={es ? '' : 'chosen'}>EN</span>
         </button>
-        <a className='contact' href='#contact'>
-          {es ? 'Contacto' : 'Contact'} <ArrowUpRight size={17} />
-        </a>
         <button
           className='hamburger'
           aria-label={es ? 'Menú' : 'Menu'}
-          aria-controls='menu'
           aria-expanded={open}
+          aria-controls='menu'
           onClick={() => menu(!open)}
         >
           {open ? <X /> : <Menu />}
@@ -80,201 +68,192 @@ export function Header({ data, es, onLanguage }) {
   )
 }
 
-const pad = (n) => String(n).padStart(2, '0')
-export default function Hero({ data, lang, paused, toggle }) {
+export default function Hero({ data, lang, paused, phase, setPhase, projects, onFilter }) {
   const es = lang === 'es',
-    t = (value) => translated(value, lang)
-  const [scene, change] = useState(0)
-  const n = data.worlds.length,
-    hero = useRef(),
-    touch = useRef()
-  const transition = useRef()
-  // Reveal a second landscape behind the eclipse. Releasing early rewinds the aperture.
-  function step(by, event) {
-    if (n < 2 || transition.current) return
-    const next = (scene + n + by) % n
-    const stage = hero.current.querySelector('.landscape')
-    if (paused || !stage.animate) {
-      change(next)
-      return
-    }
-    const { width: w, height: h, left, top } = stage.getBoundingClientRect()
-    const incoming = stage.children[next],
-      ring = stage.lastElementChild
-    const x =
-      event && !event.target.closest('button') ? event.clientX - left : w * (w < h ? 0.57 : 0.73)
-    const y = event && !event.target.closest('button') ? event.clientY - top : h * 0.34
-    const r = Math.hypot(Math.max(x, w - x), Math.max(y, h - y)) + 50
-    const timing = {
-      duration: event ? 1400 : 860,
-      fill: 'both',
-      easing: event ? 'cubic-bezier(.25,.35,.8,.05)' : 'cubic-bezier(.5,.05,.2,1)',
-    }
-    stage.classList.add('revealing')
-    incoming.style.zIndex = 1
-    const reveal = incoming.animate(
-      [0, r].map((radius) => ({
-        opacity: 1,
-        clipPath: 'circle(' + radius + 'px at ' + x + 'px ' + y + 'px)',
-      })),
-      timing,
-    )
-    ring.style.left = x + 'px'
-    ring.style.top = y + 'px'
-    const rim = ring.animate(
-      [0, r].map((radius) => ({ width: 2 * radius + 'px', height: 2 * radius + 'px', opacity: 1 })),
-      timing,
-    )
-    function cleanup(success) {
-      if (success) {
-        stage.querySelector('.current')?.classList.remove('current')
-        incoming.classList.add('current')
-        change(next)
-      }
-      reveal.cancel()
-      rim.cancel()
-      incoming.style.zIndex = ''
-      stage.classList.remove('revealing')
-      transition.current = null
-    }
-    reveal.onfinish = () => cleanup(reveal.playbackRate > 0)
-    transition.current = {
-      held: !!event,
-      abort: () => cleanup(false),
-      release() {
-        if (!this.held) return
-        this.held = false
-        if (!reveal.currentTime) {
-          cleanup(false)
-          return
-        }
-        reveal.updatePlaybackRate(-2)
-        rim.updatePlaybackRate(-2)
-      },
-    }
-  }
-  useEffect(() => () => transition.current?.abort(), [paused])
-  function hold(e) {
-    if (
-      paused ||
-      e.button !== 0 ||
-      !e.isPrimary ||
-      e.target.closest('a,.intro,button:not(.hold),.switcher,.atmosphere')
-    )
-      return
-    e.target.setPointerCapture(e.pointerId)
-    step(1, e)
-  }
-  function release() {
-    transition.current?.release()
-  }
+    t = (v) => translated(v, lang)
+  const host = useRef(),
+    canvas = useRef()
+  const state = useRef({ progress: 0, paused })
+  const [failed, fail] = useState(false)
+
   useEffect(() => {
-    function keys(e) {
-      if (
-        hero.current.getBoundingClientRect().bottom < innerHeight * 0.5 ||
-        document.querySelector('dialog[open]') ||
-        e.altKey ||
-        e.ctrlKey
-      )
-        return
-      if (e.key === 'ArrowRight') step(1)
-      if (e.key === 'ArrowLeft') step(-1)
+    let gone = false,
+      cleanup
+    const stage = host.current.querySelector('.poster')
+    const fallback = () => {
+      if (!gone) {
+        cleanup?.()
+        cleanup = null
+        fail(true)
+      }
     }
-    window.addEventListener('keydown', keys)
-    return () => window.removeEventListener('keydown', keys)
-  }, [n, scene, paused])
+    const el = canvas.current
+    if (!window.WebGL2RenderingContext) {
+      fallback()
+      return
+    }
+    el.addEventListener('webglcontextlost', fallback)
+    import('./machine')
+      .then(({ mount }) => {
+        if (gone) return
+        cleanup = mount(el, stage, data, state.current)
+      })
+      .catch((err) => {
+        console.warn('WebGL:', err)
+        fallback()
+      })
+    return () => {
+      gone = true
+      cleanup?.()
+      el.removeEventListener('webglcontextlost', fallback)
+    }
+  }, [data])
+  useLayoutEffect(() => {
+    const control = state.current
+    control.paused = paused
+    control.progress = 0
+    control.wake?.()
+    const wrapper = host.current
+    if (paused) {
+      control.phase = 0
+      setPhase(0)
+      ScrollTrigger.refresh()
+      return
+    }
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: wrapper,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.28,
+          invalidateOnRefresh: true,
+        },
+        onUpdate: () => {
+          const p = tl.progress()
+          control.progress = p
+          const active = p > 0.255 && p < 0.71
+          const phase = active ? 1 : p > 0.71 ? 2 : 0
+          if (control.phase !== phase) {
+            control.phase = phase
+            setPhase(phase)
+          }
+        },
+      })
+      tl.to('.wordmark', { yPercent: -80, scale: 1.26, opacity: 0, duration: 0.24 }, 0)
+        .to('.identity,.scrollButton,.hint', { autoAlpha: 0, y: 50, duration: 0.14 }, 0)
+        .fromTo('.annotations', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, 0.235)
+        .fromTo(
+          '.pin',
+          { x: (i) => (i % 2 ? 44 : -44), opacity: 0 },
+          { x: 0, opacity: 1, stagger: 0.018, duration: 0.08 },
+          0.237,
+        )
+        .to('.annotations', { autoAlpha: 0, duration: 0.086 }, 0.64)
+        .to('.fadeToWork', { opacity: 1, duration: 0.11 }, 0.89)
+        .fromTo(
+          wrapper.nextElementSibling,
+          { clipPath: 'inset(100svh 0px 0px)' },
+          { clipPath: 'inset(0svh 0px 0px)', duration: 0.11, ease: 'power2.out' },
+          0.89,
+        )
+      if (failed) {
+        tl.to('.stillProduct', { rotate: -16, scale: 0.76, opacity: 0, duration: 0.24 }, 0.055)
+          .fromTo(
+            '.stillParts',
+            { opacity: 0, scale: 0.74 },
+            { opacity: 1, scale: 1, duration: 0.24 },
+            0.073,
+          )
+          .to('.stillParts', { opacity: 0, scale: 2.2, duration: 0.26 }, 0.72)
+      }
+    }, wrapper)
+    ScrollTrigger.refresh()
+    return () => ctx.revert()
+  }, [paused, failed])
+  const filters = Object.entries(categories).filter(([k]) => projects.some((p) => p.category === k))
   return (
     <section
+      ref={host}
       id='home'
-      ref={hero}
-      className='hero'
-      onPointerDown={hold}
-      onPointerUp={release}
-      onPointerCancel={release}
-      onLostPointerCapture={release}
-      onTouchStart={(e) => (touch.current = e.touches[0])}
-      onTouchEnd={(e) => {
-        if (!touch.current) return
-        const dx = e.changedTouches[0].clientX - touch.current.clientX,
-          dy = e.changedTouches[0].clientY - touch.current.clientY
-        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-          transition.current?.abort()
-          step(dx > 0 ? -1 : 1)
-        }
-      }}
+      className={'hero' + (failed ? ' fallback' : '') + (paused ? ' paused' : '')}
     >
-      <div className='landscape' aria-hidden='true'>
-        {data.worlds.map((src, i) => (
-          <img
-            src={src}
-            key={i}
-            className={scene === i ? 'current' : ''}
-            fetchPriority={i === 0 ? 'high' : 'low'}
-            alt=''
-          />
-        ))}
-        <div className='rim' />
-      </div>
-      <Embers scene={scene} paused={paused} />
-      <div className='intro'>
-        <div className='edition mono'>
-          <i />
-          {t(data.eyebrow)} <span>/</span> {new Date().getFullYear()}
-        </div>
-        <h1 style={{ '--letters': Math.max(9, data.given.length, data.family.length) }}>
-          <span>{data.given}</span>{' '}
-          <span>
-            {data.family}
-            <b>.</b>
-          </span>
+      <div className='poster'>
+        <h1 className='wordmark' aria-label={data.brand}>
+          <svg viewBox='0 0 1200 240' preserveAspectRatio='none' aria-hidden='true'>
+            <text x='0' y='235' textLength='1189' lengthAdjust='spacingAndGlyphs'>
+              {data.brand.toUpperCase()}
+            </text>
+          </svg>
         </h1>
-        <p className='roles'>
-          {t(data.role)} <span aria-hidden='true'>✳</span> {t(data.specialty)}
-        </p>
-        <a className='cta' href='#work'>
-          {t(data.cta)}
-          <ArrowDown size={19} />
-        </a>
-      </div>
-      <div className='heroFoot'>
-        <AtmosphereControls es={es} scene={scene} paused={paused} toggle={toggle} />
-        {n > 1 && !paused && (
+        <div className='floor' />
+        <canvas ref={canvas} className='machine' aria-hidden='true' />
+        {failed && (
+          <>
+            <img className='stillProduct' alt='' src='/worlds/console.webp' />
+            <img className='stillParts' alt='' src='/worlds/parts.webp' />
+          </>
+        )}
+        <div className='identity'>
+          <span className='edition mono'>
+            {t(data.eyebrow)} <span>©{new Date().getFullYear()}</span>
+          </span>
+          <h2>
+            {data.given} {data.family}
+          </h2>
+          <p>
+            {t(data.role)}
+            <br />& {t(data.specialty)}
+          </p>
+        </div>
+        <div className='annotations' inert={phase !== 1}>
+          {filters.map(([key, labels], i) => (
+            <a
+              href='#work'
+              onClick={() => onFilter(key)}
+              key={key}
+              className='pin'
+              data-part={partByCategory[key]}
+              onFocus={() => state.current.focus?.(partByCategory[key])}
+              onBlur={() => state.current.focus?.(-1)}
+              style={{ '--row': Math.floor(i / 2) }}
+            >
+              <span className='mono'>0{i + 1}</span>
+              {labels[es ? 0 : 1]}
+              <ArrowUpRight size={18} />
+            </a>
+          ))}
+        </div>
+        {!failed && (
           <button
-            className='hold mono'
-            onClick={(e) => {
-              if (!e.detail) step(1)
-            }}
-            title={es ? 'Mantén pulsado para cambiar de escena' : 'Hold to change scene'}
+            className='hint mono'
+            onClick={() => state.current.press?.(1)}
+            aria-label={es ? 'Cambiar pantalla de la consola' : 'Change console display'}
+            title={
+              es
+                ? 'Pulsa o usa las teclas A y B para cambiar la pantalla'
+                : 'Click or press A and B to change the display'
+            }
           >
-            <Fingerprint />
-            {es ? 'Mantén pulsado' : 'Press and hold'}
+            <Rotate3D size={17} />
+            {paused
+              ? es
+                ? 'Cambiar pantalla'
+                : 'Change display'
+              : es
+                ? 'Arrastra para girar'
+                : 'Drag to rotate'}
           </button>
         )}
-        {n > 1 && (
-          <div className='switcher'>
-            <span className='index mono' aria-live='polite'>
-              {pad(scene + 1)}
-              <i>
-                <b style={{ width: (100 * (scene + 1)) / n + '%' }} />
-              </i>
-              <span>{pad(n)}</span>
-            </span>
-            <button
-              className='circle'
-              onClick={() => step(-1)}
-              aria-label={es ? 'Escena anterior' : 'Previous scene'}
-            >
-              <ArrowLeft />
-            </button>
-            <button
-              className='circle'
-              onClick={() => step(1)}
-              aria-label={es ? 'Escena siguiente' : 'Next scene'}
-            >
-              <ArrowRight />
-            </button>
-          </div>
-        )}
+        <a href='#work' className='scrollButton' onClick={() => onFilter('')}>
+          {t(data.cta)}
+          <i>
+            <ArrowDown />
+          </i>
+        </a>
+
+        <div className='fadeToWork' />
       </div>
     </section>
   )
