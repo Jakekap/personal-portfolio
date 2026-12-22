@@ -1,3 +1,4 @@
+import { pathFor, routeFor, updateHead } from './seo.js'
 import { useEffect, useState, useRef, useLayoutEffect } from 'react'
 import {
   ArrowUpRight,
@@ -50,7 +51,7 @@ function Visual({ src, title, full = false }) {
     )
   return <img src={src} alt={full ? title : ''} loading={full ? 'eager' : 'lazy'} />
 }
-function Project({ p, es, next, close, controller, paused, leaving, finish }) {
+function Project({ email, home, p, es, next, close, controller, paused, leaving, finish }) {
   const modal = useRef()
   const [index, select] = useState(0),
     [large, zoom] = useState(false)
@@ -153,7 +154,12 @@ function Project({ p, es, next, close, controller, paused, leaving, finish }) {
                   step(dx < 0 ? 1 : -1)
               }}
             >
-              <Visual src={p.media[index]} title={p.title + ' · ' + (index + 1)} full key={index} />
+              <Visual
+                src={p.media[index]}
+                title={p.title + ' · ' + categories[p.category][es ? 0 : 1] + ' · ' + (index + 1)}
+                full
+                key={index}
+              />
             </div>
             <div className='viewerBar'>
               <button
@@ -213,10 +219,23 @@ function Project({ p, es, next, close, controller, paused, leaving, finish }) {
         )}
         {!large && (
           <div className='details'>
-            <h2>{p.title}</h2>
+            <h1>{p.title}</h1>
             <p>{translated(p.description, es ? 'es' : 'en')}</p>
             {p.tools && <p className='tools'>{p.tools}</p>}
             <div className='projectLinks'>
+              <a
+                href={
+                  'mailto:' +
+                  email +
+                  '?subject=' +
+                  encodeURIComponent((es ? 'Consulta sobre ' : 'Inquiry about ') + p.title)
+                }
+              >
+                {es ? 'Hablemos de tu proyecto' : 'Discuss a project'} <ArrowUpRight size={17} />
+              </a>
+              <noscript>
+                <a href={home}>{es ? 'Ver portafolio' : 'View portfolio'}</a>
+              </noscript>
               {p.demo && (
                 <Link className='cta' href={p.demo}>
                   {/youtu\.be|youtube\.com/.test(p.demo)
@@ -241,7 +260,7 @@ function Project({ p, es, next, close, controller, paused, leaving, finish }) {
     </dialog>
   )
 }
-function Work({ projects, es, category, setCategory, open, paused, controller }) {
+function Work({ data, projects, es, category, setCategory, open, paused, controller }) {
   const [list, view] = useState(false)
   useMotion(category, list, paused)
   const items = projects.filter((p) => !category || p.category === category)
@@ -412,7 +431,8 @@ function Work({ projects, es, category, setCategory, open, paused, controller })
         </div>
         <div className={list ? 'rows' : 'grid'} key={category + list}>
           {items.map((p, i) => (
-            <button
+            <a
+              href={pathFor(data, es ? 'es' : 'en', p)}
               key={p.id}
               onPointerMove={tilt}
               onPointerLeave={untilt}
@@ -422,7 +442,11 @@ function Work({ projects, es, category, setCategory, open, paused, controller })
                 if (!controller.current.locked && event.pointerType !== 'touch') select(i)
               }}
               onFocus={() => !controller.current.locked && select(i)}
-              onClick={() => open(p)}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+                e.preventDefault()
+                open(p)
+              }}
               style={{ '--order': i }}
             >
               <span className='cover'>
@@ -439,7 +463,7 @@ function Work({ projects, es, category, setCategory, open, paused, controller })
                 {categories[p.category][es ? 0 : 1]} <span>/</span> {p.year}
               </span>
               <ArrowUpRight />
-            </button>
+            </a>
           ))}
         </div>
       </div>
@@ -492,6 +516,11 @@ function Profile({ data, es, t, controller }) {
             <b>.</b>
           </h2>
           <p>{t(data.bio)}</p>
+          {data.services && (
+            <p className='offer'>
+              {t(data.services)} <a href={'mailto:' + data.email}>{t(data.contact)} ↗</a>
+            </p>
+          )}
           {data.skills && (
             <div className='skills'>
               {data.skills.split(',').map((s, i) => (
@@ -574,15 +603,16 @@ const oldFilters = {
   '#/illustrations': 'illustration',
   '#/animations': 'motion',
 }
-export default function App({ data, preview = false }) {
-  const [lang, language] = useState(() =>
-    preview ? data.lang : localStorage.getItem('jk-lang') || data.lang,
-  )
+export default function App({ data, preview = false, path = '/' }) {
+  const initial = routeFor(data, path)
+  const [lang, language] = useState(initial.lang)
   const controller = useRef({ progress: 0, fly: 0 })
   const [category, setCategory] = useState('')
-  const [id, choose] = useState('')
+  const [id, choose] = useState(initial.project?.id || '')
   const [phase, setPhase] = useState(0)
-  const [paused, pause] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [paused, pause] = useState(
+    () => typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
   // Collapsing the pinned intro must not move the reader to another section.
   const bookmark = useRef(null)
   function toggleMotion() {
@@ -610,22 +640,19 @@ export default function App({ data, preview = false }) {
   useEffect(() => {
     document.documentElement.lang = lang
     document.documentElement.classList.toggle('still', paused)
-    if (!preview)
-      document.title =
-        (selected ? selected.title + ' — ' : '') +
-        data.given +
-        ' ' +
-        data.family +
-        ' · ' +
-        t(data.role) +
-        ' & ' +
-        t(data.specialty)
-  }, [lang, paused, id])
+  }, [lang, paused])
+  useLayoutEffect(() => {
+    if (!preview) updateHead(data, lang, id ? selected : null)
+  }, [lang, id, preview, data])
   useEffect(() => {
     if (preview) return
     function route(event) {
       const hash = location.hash
-      const project = hash.startsWith('#/project/') ? hash.slice(10) : ''
+      const current = routeFor(data, location.pathname)
+      const legacy = hash.startsWith('#/project/') && projects.find((p) => p.id === hash.slice(10))
+      const project = (legacy || current.project)?.id || ''
+      if (legacy) history.replaceState(null, '', pathFor(data, current.lang, legacy))
+      language(current.lang)
       if (project && !event) document.getElementById('work').scrollIntoView({ behavior: 'instant' })
       choose(project)
       if (oldFilters[hash]) setCategory(oldFilters[hash])
@@ -634,21 +661,25 @@ export default function App({ data, preview = false }) {
         document.getElementById(target)?.scrollIntoView({ behavior: 'instant' })
     }
     route()
-    window.addEventListener('hashchange', route)
-    return () => window.removeEventListener('hashchange', route)
+    window.addEventListener('popstate', route)
+    return () => window.removeEventListener('popstate', route)
   }, [])
   function open(p, replace = false) {
     controller.current.tap?.()
     choose(p.id)
     if (!preview)
-      history[replace ? 'replaceState' : 'pushState']({ project: true }, '', '#/project/' + p.id)
+      history[replace ? 'replaceState' : 'pushState'](
+        { project: !replace || !!history.state?.project },
+        '',
+        pathFor(data, lang, p),
+      )
   }
   function close() {
     choose('')
     if (preview) return
     if (history.state?.project) history.back()
     else {
-      history.replaceState(null, '', '#work')
+      history.replaceState(null, '', pathFor(data, lang) + '#work')
       document.getElementById('work').scrollIntoView()
     }
   }
@@ -664,7 +695,7 @@ export default function App({ data, preview = false }) {
         onLanguage={() => {
           const v = es ? 'en' : 'es'
           language(v)
-          if (!preview) localStorage.setItem('jk-lang', v)
+          if (!preview) history.replaceState(null, '', pathFor(data, v) + location.hash)
         }}
       />
       <main>
@@ -677,8 +708,10 @@ export default function App({ data, preview = false }) {
           paused={paused}
           phase={phase}
           setPhase={setPhase}
+          inProject={!!id}
         />
         <Work
+          data={data}
           controller={controller}
           projects={projects}
           paused={paused}
@@ -691,6 +724,8 @@ export default function App({ data, preview = false }) {
       </main>
       {selected && (
         <Project
+          email={data.email}
+          home={pathFor(data, lang)}
           key={selected.id}
           controller={controller}
           paused={paused}

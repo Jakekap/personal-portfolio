@@ -48,6 +48,8 @@ function soundscape() {
   }
 }
 export function AtmosphereControls({ scene, es, paused, toggle }) {
+  const [supported, setSupported] = useState(true)
+  useEffect(() => setSupported(typeof AudioContext !== 'undefined'), [])
   const [sound, setSound] = useState(false)
   const audio = useRef()
   useEffect(
@@ -78,7 +80,7 @@ export function AtmosphereControls({ scene, es, paused, toggle }) {
       : 'Pause motion'
   return (
     <div className='atmosphere'>
-      {typeof AudioContext !== 'undefined' && (
+      {supported && (
         <button
           className='sound mono'
           aria-pressed={sound}

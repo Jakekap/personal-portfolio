@@ -344,5 +344,13 @@
       "repo": "",
       "hidden": false
     }
-  ]
+  ],
+  "headline": {
+    "es": "Desarrollador frontend y artista 3D",
+    "en": "Frontend Developer & 3D Artist"
+  },
+  "services": {
+    "es": "Desarrollo aplicaciones web con React, creo modelos y animaciones 3D en Blender e integro agentes de IA. Escríbeme para hablar de tu proyecto o de una vacante.",
+    "en": "I build web apps with React, create 3D models and animations in Blender, and integrate AI agents. Get in touch about a project or a job opening."
+  }
 }

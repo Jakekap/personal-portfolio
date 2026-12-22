@@ -1,3 +1,4 @@
+import {prerender} from './prerender.mjs'
 import { build } from 'vite'
 import { readFile, mkdir, writeFile, copyFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
@@ -6,6 +7,7 @@ const data = JSON.parse(await readFile('content.json', 'utf8'))
 validate(data)
 data.projects = data.projects.filter((p) => !p.hidden)
 await build()
+await prerender(data)
 for (const src of new Set([
   '/jk.svg',
   '/worlds/console.webp',

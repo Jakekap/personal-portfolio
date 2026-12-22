@@ -129,7 +129,7 @@ dialog[data-motif] .details {
     transform: translateY(28px);
   }
 }
-dialog[data-motif] .details h2 {
+dialog[data-motif] .details h1 {
   font-size: clamp(45px, min(6.15vw, 13vh), 135px);
   line-height: 1.07;
   text-wrap: balance;
@@ -205,7 +205,7 @@ dialog.expanded .viewerBar {
   dialog[data-motif] .details {
     margin: 0;
   }
-  dialog[data-motif] .details h2 {
+  dialog[data-motif] .details h1 {
     font-size: clamp(43px, 11vw, 79px);
   }
   dialog[data-motif] .viewerBar {

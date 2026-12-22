@@ -168,7 +168,9 @@ function Media({ title, items, change, upload, images = false, single = false, e
 
 function Studio({ initial }) {
   const [saved, setSaved] = useState(initial)
-  const [data, setData] = useState(() => structuredClone(initial.data))
+  const [data, setData] = useState(() =>
+    structuredClone({ headline: emptyText(), services: emptyText(), ...initial.data }),
+  )
   const [tab, select] = useState(0),
     [id, project] = useState(''),
     [lang, locale] = useState('es')
@@ -396,6 +398,15 @@ function Studio({ initial }) {
                   {text('eyebrow', 'Etiqueta de edición')}
                   {text('cta', 'Botón principal')}
                 </div>
+              </section>
+              <section className='block'>
+                <h3>Buscadores y contratación</h3>
+                {text('headline', 'Especialidad en el título de búsqueda')}
+                {text(
+                  'services',
+                  'Servicios y contacto · visible en el perfil y en la descripción de la página',
+                  true,
+                )}
               </section>
               <p>
                 La pantalla de la consola usa la primera imagen de cada proyecto visible, en el

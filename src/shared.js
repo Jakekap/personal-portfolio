@@ -33,6 +33,9 @@ export function validate(data) {
     typeof v?.es === 'string' && typeof v.en === 'string' && (required(v.es) || required(v.en))
   if (
     !['es', 'en'].includes(data.lang) ||
+    ['headline', 'services'].some(
+      (k) => data[k] != null && (typeof data[k].en !== 'string' || typeof data[k].es !== 'string'),
+    ) ||
     !['brand', 'given', 'family'].every((k) => required(data[k])) ||
     !['role', 'specialty', 'eyebrow', 'cta', 'bio', 'contact'].every((k) => localized(data[k]))
   )

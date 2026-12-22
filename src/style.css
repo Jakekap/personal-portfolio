@@ -441,7 +441,7 @@ dialog article {
 .details {
   margin: 18px 0;
 }
-.details h2 {
+.details h1 {
   font-size: clamp(42px, 5vw, 80px);
 }
 .details p {
@@ -690,6 +690,9 @@ nav a[aria-current]:after {
   line-height: 1;
   user-select: none;
   pointer-events: none;
+}
+.wordmark > :is(div, h1) {
+  height: 100%;
 }
 .wordmark svg {
   width: 100%;
@@ -1124,7 +1127,7 @@ header.solid .atmosphere {
 .work h2,
 .about h2,
 footer h2,
-.details h2 {
+.details h1 {
   font: 400 clamp(65px, 12vw, 225px)/1 Anton;
   letter-spacing: -0.026em;
   text-transform: uppercase;
@@ -1281,7 +1284,7 @@ footer .mail a:hover {
 footer .base {
   margin-top: 11vw;
 }
-.details h2 {
+.details h1 {
   font-size: clamp(38px, 5.5vw, 76px);
 }
 dialog {
@@ -1854,5 +1857,35 @@ footer .base {
 @media (max-width: 360px) {
   .gameBar button {
     padding-inline: 9px;
+  }
+}
+
+.profile .offer {
+  font-size: clamp(17px, 1.3vw, 24px);
+  line-height: 1.5;
+  margin-top: 1.25em;
+}
+.offer a {
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  white-space: nowrap;
+}
+@media (scripting: none) {
+  body:has(dialog) :is(header, main),
+  .dialogHead button,
+  .viewerBar,
+  .projectLinks button {
+    display: none;
+  }
+  dialog[data-motif] {
+    display: block;
+    overflow: auto;
+  }
+  dialog[data-motif] .details {
+    animation: none;
+  }
+  .slot .backup {
+    opacity: 1;
   }
 }

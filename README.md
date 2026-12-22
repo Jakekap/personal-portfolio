@@ -33,6 +33,14 @@ Abre **Abrir estudio.cmd** con doble clic. En una instalación nueva necesitas N
 
 Los archivos se cargan en `public/uploads` en cuanto se seleccionan. Retirarlos de una ficha conserva el original en el proyecto. La compilación solo incluye los archivos locales referenciados por contenido visible. Si compartes el repositorio fuente, sus borradores y archivos también serán accesibles según la visibilidad del repositorio.
 
+## Buscadores y contratación
+
+En Portada → Buscadores y contratación puedes editar el título profesional y el texto de servicios en ES y EN. El texto se muestra en el perfil. Cada ficha incluye un enlace de contacto con el nombre del proyecto en el asunto.
+
+Al preparar Pages, el proceso genera HTML para ambos idiomas, las fichas visibles, los datos estructurados, robots.txt y sitemap.xml. El idioma inicial usa la raíz del sitio y el secundario lleva un prefijo. Cambiar el idioma inicial cambia las direcciones de las traducciones. Conserva los identificadores de los proyectos para mantener los enlaces compartidos. Las direcciones antiguas con #/project/ siguen funcionando con JavaScript.
+
+En Google Search Console utiliza https://jakekap.com/sitemap.xml y revisa las consultas, impresiones y clics por página. El dominio de referencia se configura en src/seo.js.
+
 ## Desarrollo
 
 Con los repositorios en carpetas hermanas, ejecuta estos comandos desde `personal-portfolio`.

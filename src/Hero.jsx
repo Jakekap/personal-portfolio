@@ -1,3 +1,4 @@
+import { pathFor } from './seo.js'
 import { useState, useRef, useLayoutEffect, useEffect } from 'react'
 import { ArrowUpRight, ArrowDown, Menu, X, Rotate3D } from 'lucide-react'
 import gsap from 'gsap'
@@ -46,14 +47,21 @@ export function Header({ data, es, onLanguage, phase, paused, toggle }) {
       </nav>
       <AtmosphereControls es={es} scene={phase} paused={paused} toggle={toggle} />
       <div className='rightNav'>
-        <button
+        <a
+          href={pathFor(data, es ? 'en' : 'es')}
+          hrefLang={es ? 'en' : 'es'}
           className='language mono'
           aria-label={es ? 'Switch to English' : 'Cambiar a español'}
-          onClick={onLanguage}
+          onClick={(e) => {
+            if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
+              e.preventDefault()
+              onLanguage()
+            }
+          }}
         >
           <span className={es ? 'chosen' : ''}>ES</span> /{' '}
           <span className={es ? '' : 'chosen'}>EN</span>
-        </button>
+        </a>
         <button
           className='hamburger'
           aria-label={es ? 'Menú' : 'Menu'}
@@ -74,12 +82,14 @@ export default function Hero({
   paused,
   phase,
   setPhase,
+  inProject,
   projects,
   onFilter,
   controller: state,
 }) {
   const es = lang === 'es',
     t = (v) => translated(v, lang)
+  const Heading = inProject ? 'div' : 'h1'
   const host = useRef(),
     canvas = useRef()
 
@@ -199,13 +209,15 @@ export default function Hero({
     >
       <canvas ref={canvas} className='machine' aria-hidden='true' />
       <div className={'poster' + (playing ? ' gaming' : '')}>
-        <h1 className='wordmark' aria-label={data.brand}>
-          <svg viewBox='0 0 1200 240' preserveAspectRatio='none' aria-hidden='true'>
-            <text x='0' y='235' textLength='1189' lengthAdjust='spacingAndGlyphs'>
-              {data.brand.toUpperCase()}
-            </text>
-          </svg>
-        </h1>
+        <div className='wordmark'>
+          <Heading aria-label={inProject ? undefined : data.brand}>
+            <svg viewBox='0 0 1200 240' preserveAspectRatio='none' aria-hidden='true'>
+              <text x='0' y='235' textLength='1189' lengthAdjust='spacingAndGlyphs'>
+                {data.brand.toUpperCase()}
+              </text>
+            </svg>
+          </Heading>
+        </div>
         <div className='floor' />
 
         {failed && (
