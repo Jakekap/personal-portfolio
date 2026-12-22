@@ -35,8 +35,10 @@ export function Header({ data, es, onLanguage, phase, paused, toggle }) {
     >
       <a className='brand' href='#home'>
         <BrandCube paused={paused} />
-        {data.brand}
-        <sup>®</sup>
+        <span className='brandName'>
+          {data.brand}
+          <sup>®</sup>
+        </span>
       </a>
       <nav id='menu' className={open ? 'open' : ''}>
         <a href='#work'>{es ? 'Proyectos' : 'Work'}</a>
