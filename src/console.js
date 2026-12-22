@@ -1,3 +1,4 @@
+import { displayPainter } from './display.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -24,7 +25,7 @@ function mesh(parent, geo, material, x = 0, y = 0, z = 0) {
   return obj
 }
 function box(parent, mat, w, h, d, r, x, y, z) {
-  return mesh(parent, new RoundedBoxGeometry(w, h, d, 3, r), mat, x, y, z)
+  return mesh(parent, new RoundedBoxGeometry(w, h, d, r < 0.02 ? 1 : 2, r), mat, x, y, z)
 }
 function cyl(parent, mat, r, h, x, y, z) {
   const g = new T.CylinderGeometry(r, r, h, 48)
@@ -59,7 +60,58 @@ function solid(parent, shape, depth, bevel, mat, x, y, z) {
   return mesh(parent, geo, mat, x, y, z)
 }
 function shell(parent, mat, w, h, d, r, b, x, y, z) {
-  return solid(parent, rect(w - 2 * b, h - 2 * b, r - b), d, b, mat, x, y, z)
+  // Rounded rectangular rings with analytic normals, avoiding path tessellation
+  // and a second vertex matching pass for every bevel.
+  const arc = r > 0.1 ? 14 : 6
+  const steps = b > 0.03 ? 6 : 3
+  const count = 4 * (arc + 1)
+  const pos = [],
+    normal = [],
+    uv = [],
+    indices = []
+  const point = (px, py, pz, nx, ny, nz) => {
+    pos.push(px, py, pz)
+    normal.push(nx, ny, nz)
+    uv.push(px, py)
+  }
+  for (let ring = 0; ring <= 2 * steps + 1; ring++) {
+    const front = ring > steps
+    const a = ((ring - steps - Number(front)) * Math.PI) / (2 * steps)
+    const side = Math.cos(a),
+      radius = r - b + b * side
+    const depth = (front ? 1 : -1) * (d / 2 - b) + b * Math.sin(a)
+    for (let corner = 0; corner < 4; corner++) {
+      const cx = (corner === 0 || corner === 3 ? 1 : -1) * (w / 2 - r)
+      const cy = (corner < 2 ? 1 : -1) * (h / 2 - r)
+      for (let i = 0; i <= arc; i++) {
+        const angle = ((corner + i / arc) * Math.PI) / 2
+        const dx = Math.cos(angle),
+          dy = Math.sin(angle)
+        point(cx + radius * dx, cy + radius * dy, depth, side * dx, side * dy, Math.sin(a))
+      }
+    }
+    if (!ring) continue
+    const base = (ring - 1) * count
+    for (let i = 0; i < count; i++) {
+      const u = base + i,
+        v = base + ((i + 1) % count)
+      indices.push(u, v, u + count, v, v + count, u + count)
+    }
+  }
+  const top = (2 * steps + 1) * count,
+    center = top + count
+  point(0, 0, -d / 2, 0, 0, -1)
+  point(0, 0, d / 2, 0, 0, 1)
+  for (let i = 0; i < count; i++) {
+    const j = (i + 1) % count
+    indices.push(center, j, i, center + 1, top + i, top + j)
+  }
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
+  g.setAttribute('normal', new T.Float32BufferAttribute(normal, 3))
+  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+  g.setIndex(indices)
+  return mesh(parent, g, mat, x, y, z)
 }
 function face(parent, mat, w, h, r, x, y, z) {
   const g = new T.ShapeGeometry(rect(w, h, r), 12)
@@ -81,53 +133,9 @@ function label(parent, value, width, x, y, z, color = '#271913', size = 54) {
 function display() {
   const map = texture(640, 432, () => {})
   const c = map.image.getContext('2d')
-  let last = ''
-  function update(t, mx, my, press, slide) {
-    const blink = t % 4.9 < 0.15 && t > 1
-    const happy = press > 0
-    const px = Math.round(mx * 27),
-      py = Math.round(-my * 18 + Math.sin(t * 2) * 3)
-    const key = slide ? slide.key : [blink, happy, px, py, Math.floor(t * 2) % 4].join()
-    if (last === key) return
-    last = key
-    c.fillStyle = '#0b0d11'
-    c.fillRect(0, 0, 640, 432)
-    const lit = '#fff6d9'
-    function pixels(x, y, pattern, s, color) {
-      c.fillStyle = color
-      for (const [j, row] of pattern.entries())
-        for (let i = 0; i < row.length; i++)
-          if (row[i] === '1') c.fillRect(x + i * s, y + j * s, s, s)
-    }
-    if (slide) {
-      slide.paint(c, pixels)
-    } else {
-      c.save()
-      c.translate(px, py)
-      c.shadowColor = '#ffd788a0'
-      c.shadowBlur = 15
-      const eye = blink
-        ? ['1111']
-        : happy
-          ? ['0110', '1001']
-          : ['0110', '1111', '1111', '1111', '1111', '1111', '0110']
-      for (const x of [181, 395]) pixels(x, blink ? 204 : happy ? 182 : 134, eye, 16, lit)
-      pixels(248, 265, ['100000001', '010000010', '001111100'], 16, lit)
-      c.shadowColor = '#ff4000'
-      c.shadowBlur = 18
-      for (const x of [132, 441]) pixels(x, 253, ['11011011', '11011011'], 8, '#ff5d30')
-      c.restore()
-    }
-    const shade = c.createLinearGradient(0, 0, 310, 460)
-    shade.addColorStop(0, '#ffffff20')
-    shade.addColorStop(0.54, '#ccdcee08')
-    shade.addColorStop(0.55, '#0000')
-    shade.addColorStop(1, '#0001')
-    c.fillStyle = shade
-    c.fillRect(0, 0, 640, 432)
-    c.fillStyle = '#0002'
-    for (let y = 0; y < 432; y += 4) c.fillRect(0, y, 640, 1.25)
-    map.needsUpdate = true
+  const paint = displayPainter(c)
+  function update(...args) {
+    if (paint(...args)) map.needsUpdate = true
   }
   update(0, 0, 0, 0)
   return { map, update }
@@ -210,7 +218,8 @@ export function buildConsole(scene, brand) {
     const raw = c.createImageData(512, 512)
     for (let i = 0; i < raw.data.length; i += 4) {
       const n = Math.random() * 255
-      raw.data.set([n, n, n, 255], i)
+      raw.data[i] = raw.data[i + 1] = raw.data[i + 2] = n
+      raw.data[i + 3] = 255
     }
     c.putImageData(raw, 0, 0)
   })

@@ -122,7 +122,7 @@ export function handheld(data, control, wake) {
       const goal = Number(home && playing())
       focus = control.paused || !home ? goal : focus + (goal - focus) * (1 - Math.exp(-11 * dt))
       if (Math.abs(focus - goal) < 0.002) focus = goal
-      if (focus) {
+      if (focus && model) {
         model.rotation.x *= 1 - focus
         model.rotation.y *= 1 - focus
         model.rotation.z *= 1 - focus

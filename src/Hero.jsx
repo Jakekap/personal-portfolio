@@ -1,11 +1,10 @@
+import { startConsole } from './startConsole'
 import { pathFor } from './seo.js'
 import { useState, useRef, useLayoutEffect, useEffect } from 'react'
 import { ArrowUpRight, ArrowDown, Menu, X, Rotate3D } from 'lucide-react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { AtmosphereControls } from './Atmosphere'
 import { translated, categories } from './shared'
-gsap.registerPlugin(ScrollTrigger)
+
 const partByCategory = { web: 1, '3d': 0, games: 4, pixel: 3, illustration: 2, motion: 3 }
 
 export function Header({ data, es, onLanguage, phase, paused, toggle }) {
@@ -34,7 +33,7 @@ export function Header({ data, es, onLanguage, phase, paused, toggle }) {
       }}
     >
       <a className='brand' href='#home'>
-        <img src='/jk.svg' alt='' />
+        <img width={15} height={12} src='/jk.svg' alt='' />
         {data.brand}
         <sup>®</sup>
       </a>
@@ -83,6 +82,7 @@ export default function Hero({
   phase,
   setPhase,
   inProject,
+  engine,
   projects,
   onFilter,
   controller: state,
@@ -102,48 +102,29 @@ export default function Hero({
     state.current.mute = mute
   }, [])
 
-  useEffect(() => {
-    let gone = false,
-      cleanup
-    const stage = host.current.querySelector('.poster')
-    const fallback = () => {
-      if (!gone) {
-        cleanup?.()
-        cleanup = null
-        fail(true)
-      }
-    }
-    const el = canvas.current
-    if (!window.WebGL2RenderingContext) {
-      fallback()
-      return
-    }
-    el.addEventListener('webglcontextlost', fallback)
-    import('./machine')
-      .then(({ mount }) => {
-        if (gone) return
-        cleanup = mount(el, stage, data, state.current)
-      })
-      .catch((err) => {
-        console.warn('WebGL:', err)
-        fallback()
-      })
-    return () => {
-      gone = true
-      cleanup?.()
-      el.removeEventListener('webglcontextlost', fallback)
-    }
-  }, [data])
+  useEffect(
+    () =>
+      startConsole(
+        canvas.current,
+        host.current.querySelector('.poster'),
+        data,
+        state.current,
+        fail,
+      ),
+    [data],
+  )
   useLayoutEffect(() => {
     const control = state.current
     control.paused = paused
     control.progress = 0
     control.wake?.()
+    if (!engine) return
+    const { gsap, ScrollTrigger } = engine
     const wrapper = host.current
     if (paused) {
       control.phase = 0
       setPhase(0)
-      ScrollTrigger.refresh()
+      ScrollTrigger.refresh(true)
       return
     }
     const ctx = gsap.context(() => {
@@ -197,9 +178,9 @@ export default function Hero({
           .to('.stillParts', { opacity: 0, scale: 2.2, duration: 0.26 }, 0.72)
       }
     }, wrapper)
-    ScrollTrigger.refresh()
+    ScrollTrigger.refresh(true)
     return () => ctx.revert()
-  }, [paused, failed])
+  }, [paused, failed, engine])
   const filters = Object.entries(categories).filter(([k]) => projects.some((p) => p.category === k))
   return (
     <section
@@ -220,10 +201,43 @@ export default function Hero({
         </div>
         <div className='floor' />
 
+        {!failed && (
+          <div className='introScene' aria-hidden='true'>
+            <div className='introShell'>
+              <img
+                width='1560'
+                height='1560'
+                src='/worlds/console.webp'
+                fetchPriority='high'
+                alt=''
+              />
+              <canvas className='introLCD' width='640' height='432' />
+            </div>
+            <i />
+            <i />
+            <i />
+            <i />
+            <i />
+            <i />
+            <i />
+          </div>
+        )}
         {failed && (
           <>
-            <img className='stillProduct' alt='' src='/worlds/console.webp' />
-            <img className='stillParts' alt='' src='/worlds/parts.webp' />
+            <img
+              width={1560}
+              height={1560}
+              className='stillProduct'
+              alt=''
+              src='/worlds/console.webp'
+            />
+            <img
+              width={1560}
+              height={1560}
+              className='stillParts'
+              alt=''
+              src='/worlds/parts.webp'
+            />
           </>
         )}
         <div className='identity' inert={!!playing}>

@@ -8,6 +8,15 @@ export async function prerender(data) {
   const template = await readFile('dist/index.html', 'utf8')
   if (!template.includes('name="portfolio-head"') || !template.includes('<div id="root"></div>'))
     throw Error('Missing HTML template markers')
+  // The entire landing page stylesheet is small. Inline it on entry pages
+  // so the first paint does not wait for a second round trip to Pages.
+  let landing = template
+  for (const [link, href] of template.matchAll(
+    /<link rel="stylesheet"[^>]*href="(\/assets\/[\w.-]+\.css)"[^>]*>/g,
+  )) {
+    const css = await readFile('dist' + href, 'utf8')
+    landing = landing.replace(link, () => '<style>' + css + '</style>')
+  }
   const font = (await readdir('dist/assets')).find(
     (name) => name.startsWith('anton-') && name.endsWith('.woff2'),
   )
@@ -41,7 +50,7 @@ export async function prerender(data) {
           })
           .join('\n')
         const body = renderToString(createElement(App, { data, path }))
-        const html = template
+        const html = (project ? template : landing)
           .replace('lang="es"', 'lang="' + lang + '"')
           .replace(/<meta name="portfolio-head"[^>]*>/, () => preload + head)
           .replace('<div id="root"></div>', () => '<div id="root">' + body + '</div>')

@@ -141,7 +141,7 @@ export function journey(scene, machine, control, data) {
     boost = 0
   return function position(cam, t, dt, p, W, H, view, mx, my) {
     const paused = control.paused
-    const start = gallery.getBoundingClientRect()
+    const start = paused || p > 0.73 ? gallery.getBoundingClientRect() : null
     const dock = paused ? Number(start.top <= H * 0.5) : ease(p, 0.73, 1)
     root.visible = dock > 0
     if (!dock) {

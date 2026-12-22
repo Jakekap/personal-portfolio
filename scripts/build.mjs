@@ -1,4 +1,4 @@
-import {prerender} from './prerender.mjs'
+import { prerender } from './prerender.mjs'
 import { build } from 'vite'
 import { readFile, mkdir, writeFile, copyFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
@@ -12,6 +12,7 @@ for (const src of new Set([
   '/jk.svg',
   '/worlds/console.webp',
   '/worlds/parts.webp',
+  '/worlds/orbit.webp',
   ...files(data).filter(localFile),
 ])) {
   await mkdir(dirname('dist' + src), { recursive: true })

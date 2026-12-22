@@ -18,7 +18,7 @@ import Hero, { Header } from './Hero'
 import { categories, video, translated } from './shared'
 import './style.css'
 import { Backdrop, themeFor } from './Worlds'
-import gsap from 'gsap'
+import { useEngine } from './useEngine'
 import './project.css'
 import { useMotion, tilt, untilt } from './Motion'
 
@@ -31,6 +31,23 @@ function Link({ href, children, className }) {
   )
 }
 function Visual({ src, title, full = false }) {
+  const movie = useRef(null)
+  useEffect(() => {
+    const el = movie.current
+    if (!el || full) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          el.preload = 'metadata'
+          el.load()
+          observer.disconnect()
+        }
+      },
+      { rootMargin: '480px' },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [src, full])
   if (!src)
     return (
       <span className='coverType'>
@@ -44,14 +61,24 @@ function Visual({ src, title, full = false }) {
         src={src + '#t=0.1'}
         controls={full}
         muted={!full}
-        preload='metadata'
+        ref={movie}
+        preload={full ? 'metadata' : 'none'}
         playsInline
         aria-label={title}
       />
     )
-  return <img src={src} alt={full ? title : ''} loading={full ? 'eager' : 'lazy'} />
+  return (
+    <img
+      width={640}
+      height={405}
+      decoding='async'
+      src={src}
+      alt={full ? title : ''}
+      loading={full ? 'eager' : 'lazy'}
+    />
+  )
 }
-function Project({ email, home, p, es, next, close, controller, paused, leaving, finish }) {
+function Project({ engine, email, home, p, es, next, close, controller, paused, leaving, finish }) {
   const modal = useRef()
   const [index, select] = useState(0),
     [large, zoom] = useState(false)
@@ -69,6 +96,16 @@ function Project({ email, home, p, es, next, close, controller, paused, leaving,
     const el = modal.current,
       rig = controller.current
     rig.load?.(p)
+    if (!engine) {
+      rig.fly = leaving ? 0 : 1
+      if (leaving) finish()
+      else {
+        el.classList.add('arrived')
+        el.querySelector('.dialogHead button').focus({ preventScroll: true })
+      }
+      return
+    }
+    const { gsap } = engine
     el.inert = true
     if (leaving) el.querySelector('.stage video')?.pause()
     const backdrop = document.querySelector('main')
@@ -98,7 +135,7 @@ function Project({ email, home, p, es, next, close, controller, paused, leaving,
       tween.kill()
       backdrop.classList.remove('immersed')
     }
-  }, [leaving, paused])
+  }, [leaving, paused, engine])
   useLayoutEffect(() => {
     film.current?.children[index]?.scrollIntoView({
       block: 'nearest',
@@ -260,9 +297,9 @@ function Project({ email, home, p, es, next, close, controller, paused, leaving,
     </dialog>
   )
 }
-function Work({ data, projects, es, category, setCategory, open, paused, controller }) {
+function Work({ engine, data, projects, es, category, setCategory, open, paused, controller }) {
   const [list, view] = useState(false)
-  useMotion(category, list, paused)
+  useMotion(category, list, paused, engine)
   const items = projects.filter((p) => !category || p.category === category)
   const filters = Object.entries(categories).filter(([k]) => projects.some((p) => p.category === k))
   const gallery = useRef(),
@@ -311,12 +348,10 @@ function Work({ data, projects, es, category, setCategory, open, paused, control
     }
     const observer = new ResizeObserver(measure)
     observer.observe(root)
-    measure()
-    window.addEventListener('resize', measure)
+    observer.observe(root.querySelector('.station'))
     window.addEventListener('scroll', follow)
     return () => {
       observer.disconnect()
-      window.removeEventListener('resize', measure)
       window.removeEventListener('scroll', follow)
     }
   }, [category, list, items.length])
@@ -350,7 +385,7 @@ function Work({ data, projects, es, category, setCategory, open, paused, control
     const target = (index + items.length + dir) % items.length
     const bounds = gallery.current.getBoundingClientRect()
     window.scrollTo({
-      top: scrollY + bounds.top + stops.current[target],
+      top: scrollY + bounds.top + (stops.current[target] ?? 0),
       behavior: 'instant',
     })
     select(target)
@@ -366,7 +401,14 @@ function Work({ data, projects, es, category, setCategory, open, paused, control
           aria-label={(es ? 'Abrir ' : 'Open ') + (active?.title || '')}
           onClick={() => active && open(active)}
         >
-          <img className='backup' src='/worlds/console.webp' alt='' />
+          <img
+            className='backup'
+            width={1560}
+            height={1560}
+            loading='lazy'
+            src='/worlds/console.webp'
+            alt=''
+          />
         </button>
         {active && (
           <div className='deckBar'>
@@ -501,6 +543,8 @@ function Profile({ data, es, t, controller }) {
             <img
               className='backup'
               src={data.portrait}
+              width={709}
+              height={945}
               loading='lazy'
               alt={data.given + ' ' + data.family}
             />
@@ -556,7 +600,14 @@ function Profile({ data, es, t, controller }) {
       </section>
       <footer className='section' id='contact'>
         <a className='slot sendSlot' href={'mailto:' + data.email} aria-label={data.email}>
-          <img className='backup' src='/worlds/console.webp' alt='' />
+          <img
+            className='backup'
+            width={1560}
+            height={1560}
+            loading='lazy'
+            src='/worlds/console.webp'
+            alt=''
+          />
         </a>
         <div className='invitation'>
           <h2>
@@ -614,6 +665,7 @@ export default function App({ data, preview = false, path = '/' }) {
     () => typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
   // Collapsing the pinned intro must not move the reader to another section.
+  const engine = useEngine()
   const bookmark = useRef(null)
   function toggleMotion() {
     const top = document.getElementById('work').getBoundingClientRect().top
@@ -700,6 +752,7 @@ export default function App({ data, preview = false, path = '/' }) {
       />
       <main>
         <Hero
+          engine={engine}
           controller={controller}
           data={data}
           lang={lang}
@@ -711,6 +764,7 @@ export default function App({ data, preview = false, path = '/' }) {
           inProject={!!id}
         />
         <Work
+          engine={engine}
           data={data}
           controller={controller}
           projects={projects}
@@ -724,6 +778,7 @@ export default function App({ data, preview = false, path = '/' }) {
       </main>
       {selected && (
         <Project
+          engine={engine}
           email={data.email}
           home={pathFor(data, lang)}
           key={selected.id}

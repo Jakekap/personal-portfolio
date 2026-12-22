@@ -1,4 +1,3 @@
-import { handheld } from './handheld'
 import { journey } from './journey'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -44,7 +43,7 @@ export function lighting(renderer, scene) {
   return target
 }
 
-function satellites(scene) {
+export function satellites(scene) {
   const silver = new T.MeshStandardMaterial({
     color: 0xf0f2fa,
     roughness: 0.17,
@@ -163,7 +162,7 @@ function particles(scene) {
   return uniforms
 }
 
-export function mount(canvas, stage, data, control) {
+export function mount(canvas, stage, data, control, pad, pending) {
   const renderer = new T.WebGLRenderer({
     canvas,
     alpha: true,
@@ -175,9 +174,10 @@ export function mount(canvas, stage, data, control) {
     cam = new T.PerspectiveCamera(29, 1, 0.05, 100)
   const reflections = lighting(renderer, scene)
   const machine = buildConsole(scene, data.brand)
-  const pad = handheld(data, control, wake)
+
   const { model, parts, keys } = machine
-  const position = journey(scene, machine, control, data)
+  // Build the accessories only when the visitor leaves the intro.
+  let position
   const accents = satellites(scene),
     dust = particles(scene)
   const shadow = stage.querySelector('.floor')
@@ -202,6 +202,10 @@ export function mount(canvas, stage, data, control) {
   stage.onpointerout = () => {
     hovered = -1
   }
+  control.resumeDrag = (gesture) => {
+    down = gesture
+    target.set((2 * down.x) / W - 1, 1 - (2 * down.y) / H)
+  }
   control.focus = (i) => (hovered = i)
   function resize() {
     W = stage.clientWidth
@@ -217,8 +221,7 @@ export function mount(canvas, stage, data, control) {
   }
   function move(e) {
     if (control.locked) return
-    const r = canvas.getBoundingClientRect()
-    target.set((2 * (e.clientX - r.left)) / r.width - 1, 1 - (2 * (e.clientY - r.top)) / r.height)
+    target.set((2 * e.clientX) / W - 1, 1 - (2 * e.clientY) / H)
     if (down && !pad.playing) {
       const dx = e.clientX - down.x,
         dy = e.clientY - down.y
@@ -255,28 +258,15 @@ export function mount(canvas, stage, data, control) {
   }
   function release(e) {
     if (!down) return
-    if (down.distance < 6 && e.type === 'pointerup') interact()
+    if (down.distance < 6 && e.type === 'pointerup') {
+      if (canvas.classList.contains('ready')) interact()
+      else pending.push({ clientX: e.clientX, clientY: e.clientY, distance: 0 })
+    }
     down = null
   }
   control.tap = () => {
     if (!control.paused) pressed = 0.34
     wake()
-  }
-  control.press = (direction) => pad.press(direction === 1 ? 'next' : direction)
-  function keysDown(event) {
-    if (
-      scrollY > 40 ||
-      event.altKey ||
-      event.metaKey ||
-      event.ctrlKey ||
-      control.locked ||
-      stage.getBoundingClientRect().bottom < innerHeight * 0.5 ||
-      control.progress > 0.1 ||
-      document.querySelector('dialog[open]') ||
-      event.target.closest('input,textarea,select')
-    )
-      return
-    pad.key(event)
   }
   // Orbit around the physical LCD, then dolly in until the image covers both axes.
   const lcd = new T.Vector3(),
@@ -310,7 +300,8 @@ export function mount(canvas, stage, data, control) {
       cursor.set(0, 0)
     }
     const t = (elapsed += paused ? 0 : dt)
-    const pastHero = stage.parentElement.getBoundingClientRect().bottom <= H + 1
+    const pastHero =
+      !paused && scrollY > H && stage.parentElement.getBoundingClientRect().bottom <= H + 1
     const p = paused ? Number(scrollY >= H * 0.5) : pastHero ? 1 : control.progress
     const open = ease(p, 0.06, 0.36) * (1 - ease(p, 0.62, 0.834))
     const zoom = ease(p, 0.715, 0.83) * (1 - ease(p, 0.83, 1)) * 0.22
@@ -331,13 +322,11 @@ export function mount(canvas, stage, data, control) {
     cam.quaternion.identity()
     const intro = 1 - ease(p, 0, 0.3)
     const amp = intro * (1 - zoom)
-    const entrance = paused ? 0 : amp * Math.exp(-5 * t) * Math.cos(5 * t)
     model.rotation.set(
       (-0.195 + my * 0.16 + Math.sin(t * 0.81) * 0.026 + pitch) * amp - 0.19 * open,
       (-0.42 + mx * 0.285 + 0.06 * Math.sin(t * 0.68) + yaw) * amp +
-        1.7 * entrance +
         open * (1.06 + 0.2 * Math.sin(t * 0.75)),
-      (0.218 + Math.sin(0.97 * t) * 0.047) * amp - 0.19 * open - 0.54 * entrance,
+      (0.218 + Math.sin(0.97 * t) * 0.047) * amp - 0.19 * open,
       'YXZ',
     )
     model.scale.setScalar(
@@ -350,8 +339,7 @@ export function mount(canvas, stage, data, control) {
     )
     model.position.x = model.position.z = 0
     model.position.y =
-      -2.2 * entrance -
-      view * (mobile ? 0.013 : 0.087) * intro +
+      -view * (mobile ? 0.013 : 0.087) * intro +
       view * (mobile ? 0.096 : 0) * open +
       0.055 * Math.sin(t * 1.65) * amp -
       zoom * model.scale.x
@@ -370,7 +358,9 @@ export function mount(canvas, stage, data, control) {
     machine.cross.rotation.x = pad.button === 'up' ? -tilt : pad.button === 'down' ? tilt : 0
     machine.cross.rotation.y = pad.button === 'left' ? -tilt : pad.button === 'right' ? tilt : 0
     const cover = pad.update(dt, scrollY < 40 && !control.locked, model, view, cam.aspect)
-    const screen = position(cam, t, dt, p, W, H, view, mx, my)
+    if (!position && (p > 0.08 || scrollY > 80 || control.locked))
+      position = journey(scene, machine, control, data)
+    const screen = position?.(cam, t, dt, p, W, H, view, mx, my)
     machine.update(t, mx, my, pressed, screen || cover)
     pressed = Math.max(0, pressed - dt)
     if (p < 1)
@@ -385,6 +375,17 @@ export function mount(canvas, stage, data, control) {
     if (control.fly > 0) enterDisplay(control.fly, cam.position.z)
     renderer.render(scene, cam)
     if (!canvas.classList.contains('ready')) {
+      for (const gesture of pending) {
+        if (gesture.distance < 6) {
+          move(gesture)
+          interact()
+        } else {
+          yaw += gesture.dx * 0.011
+          pitch = clamp(pitch + gesture.dy * 0.009, -1.35, 1.35)
+        }
+      }
+      if (pending.length) wake()
+      pending.length = 0
       canvas.classList.add('ready')
       stage.classList.add('live')
     }
@@ -397,7 +398,7 @@ export function mount(canvas, stage, data, control) {
   const ro = new ResizeObserver(resize)
   control.wake = wake
   window.addEventListener('pointermove', move)
-  window.addEventListener('keydown', keysDown)
+
   stage.addEventListener('pointerdown', start)
   stage.addEventListener('pointerup', release)
   stage.addEventListener('pointercancel', release)
@@ -408,7 +409,6 @@ export function mount(canvas, stage, data, control) {
   ro.observe(stage)
   resize()
   return () => {
-    pad.dispose()
     control.wake = null
     stage.onpointerover = stage.onpointerout = null
     cancelAnimationFrame(frame)
@@ -416,7 +416,7 @@ export function mount(canvas, stage, data, control) {
     window.removeEventListener('scroll', wake)
     document.removeEventListener('load', wake, true)
     ro.disconnect()
-    window.removeEventListener('keydown', keysDown)
+
     window.removeEventListener('pointermove', move)
     document.removeEventListener('visibilitychange', wake)
     stage.removeEventListener('pointerdown', start)
