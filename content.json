@@ -1,15 +1,15 @@
 {
-  "lang": "es",
+  "lang": "en",
   "brand": "Jakekap",
   "given": "Christian",
   "family": "Andrade",
   "role": {
-    "es": "Desarrollador frontend",
+    "es": "Desarrollador de Software",
     "en": "Frontend Developer"
   },
   "specialty": {
-    "es": "Artista 3D",
-    "en": "3D Artist"
+    "es": "Frontend | Artista 3D | Agentes de IA",
+    "en": "Design - 3D Art - AI Agents"
   },
   "eyebrow": {
     "es": "Portafolio",

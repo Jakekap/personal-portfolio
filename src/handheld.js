@@ -22,6 +22,7 @@ export function handheld(data, control, wake) {
   let index = 0,
     age = 0,
     source,
+    lastCover,
     previous = '',
     focus = 0,
     button = ''
@@ -130,24 +131,25 @@ export function handheld(data, control, wake) {
         model.position.y += (-0.01 * view - model.position.y) * focus
       }
       if (unlocked) return game.slide(document.documentElement.lang === 'es')
-      if (!source) return
+      if (!source) {
+        lastCover = undefined
+        return
+      }
       const w = source.naturalWidth || source.videoWidth,
         h = source.naturalHeight || source.videoHeight
       const ready = w && h && (source.readyState === undefined || source.readyState >= 2)
-      return {
-        key: 'cover' + index + !!ready,
+      if (!ready) return lastCover
+      const key = 'cover' + index
+      if (lastCover?.key === key) return lastCover
+      const image = source
+      const k = Math.max(640 / w, 432 / h)
+      lastCover = {
+        key,
         paint(c) {
-          if (ready) {
-            const k = Math.max(640 / w, 432 / h)
-            c.drawImage(source, (640 - w * k) / 2, (432 - h * k) / 2, w * k, h * k)
-          } else {
-            c.fillStyle = '#fff6df'
-            c.font = 'bold 55px Arial'
-            c.textAlign = 'center'
-            c.fillText(projects[index - 1].title, 320, 233, 570)
-          }
+          c.drawImage(image, (640 - w * k) / 2, (432 - h * k) / 2, w * k, h * k)
         },
       }
+      return lastCover
     },
     dispose() {
       game.dispose()
