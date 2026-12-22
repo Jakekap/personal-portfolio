@@ -1,4 +1,3 @@
-import { BrandCube } from './BrandCube'
 import { useState, useRef, useLayoutEffect, useEffect } from 'react'
 import { ArrowUpRight, ArrowDown, Menu, X, Rotate3D } from 'lucide-react'
 import gsap from 'gsap'
@@ -34,11 +33,9 @@ export function Header({ data, es, onLanguage, phase, paused, toggle }) {
       }}
     >
       <a className='brand' href='#home'>
-        <BrandCube paused={paused} />
-        <span className='brandName'>
-          {data.brand}
-          <sup>®</sup>
-        </span>
+        <img src='/jk.svg' alt='' />
+        {data.brand}
+        <sup>®</sup>
       </a>
       <nav id='menu' className={open ? 'open' : ''}>
         <a href='#work'>{es ? 'Proyectos' : 'Work'}</a>
