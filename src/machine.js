@@ -191,8 +191,7 @@ export function mount(canvas, stage, data, control) {
     pressed = 0,
     elapsed = 0,
     last = 0,
-    frame = 0,
-    active = true
+    frame = 0
   let W, H, dpr, mobile, modelScale
   let hovered = -1
   stage.onpointerover = (e) => {
@@ -215,7 +214,7 @@ export function mount(canvas, stage, data, control) {
     wake()
   }
   function move(e) {
-    if (!active) return
+    if (control.locked) return
     const r = canvas.getBoundingClientRect()
     target.set((2 * (e.clientX - r.left)) / r.width - 1, 1 - (2 * (e.clientY - r.top)) / r.height)
     if (down) {
@@ -264,7 +263,7 @@ export function mount(canvas, stage, data, control) {
       event.altKey ||
       event.metaKey ||
       event.ctrlKey ||
-      !active ||
+      control.locked ||
       stage.getBoundingClientRect().bottom < innerHeight * 0.5 ||
       control.progress > 0.1 ||
       document.querySelector('dialog[open]') ||
@@ -274,9 +273,30 @@ export function mount(canvas, stage, data, control) {
     if (event.key === 'ArrowRight' || event.code === 'KeyA') control.press(1)
     if (event.key === 'ArrowLeft' || event.code === 'KeyB') control.press(-1)
   }
+  // Orbit around the physical LCD, then dolly in until the image covers both axes.
+  const lcd = new T.Vector3(),
+    arm = new T.Vector3(),
+    normal = new T.Quaternion()
+  function enterDisplay(u, base) {
+    model.updateMatrixWorld()
+    lcd.set(0, 1, 0.508).applyMatrix4(model.matrixWorld)
+    const align = ease(u, 0, 0.72)
+    normal.identity().slerp(model.quaternion, align)
+    cam.quaternion.copy(normal)
+    const distance =
+      (model.scale.x * Math.min(1.39, 2.1 / cam.aspect)) /
+      (2 * Math.tan(T.MathUtils.degToRad(cam.fov / 2)))
+    const z = base - lcd.z
+    arm
+      .set(-lcd.x * (1 - align), -lcd.y * (1 - align), z * Math.pow(distance / z, u))
+      .applyQuaternion(normal)
+    cam.position.copy(lcd).add(arm)
+    const v = cam.view
+    if (v?.enabled) cam.setViewOffset(W, H, v.offsetX * (1 - align), v.offsetY * (1 - align), W, H)
+  }
   function draw(time) {
     frame = 0
-    if (!active || document.hidden) return
+    if (document.hidden) return
     const dt = Math.min((time - last) / 1000, 0.06) || 0.016
     last = time
     const paused = control.paused
@@ -302,7 +322,8 @@ export function mount(canvas, stage, data, control) {
       my = cursor.y
     const base = 13.8
     const view = 2 * base * Math.tan(T.MathUtils.degToRad(cam.fov / 2))
-    cam.position.z = base * (1 - zoom * 0.896)
+    cam.position.set(0, 0, base * (1 - zoom * 0.896))
+    cam.quaternion.identity()
     const intro = 1 - ease(p, 0, 0.3)
     const amp = intro * (1 - zoom)
     const entrance = paused ? 0 : amp * Math.exp(-5 * t) * Math.cos(5 * t)
@@ -351,21 +372,18 @@ export function mount(canvas, stage, data, control) {
     dust.pixel.value = dpr * (mobile ? 0.65 : 0.9)
     dust.pointer.value.copy(cursor)
     accents(t, p, view * cam.aspect, view, base / cam.position.z, mx, my, mobile)
+    if (control.fly > 0) enterDisplay(control.fly, cam.position.z)
     renderer.render(scene, cam)
     if (!canvas.classList.contains('ready')) {
       canvas.classList.add('ready')
       stage.classList.add('live')
     }
 
-    if (!paused || pressed > 0) wake()
+    if ((!paused || pressed > 0) && control.fly !== 1) wake()
   }
   function wake() {
-    if (!frame && active && !document.hidden) frame = requestAnimationFrame(draw)
+    if (!frame && !document.hidden) frame = requestAnimationFrame(draw)
   }
-  const observer = new MutationObserver(() => {
-    active = !document.querySelector('dialog[open]')
-    wake()
-  })
   const ro = new ResizeObserver(resize)
   control.wake = wake
   window.addEventListener('pointermove', move)
@@ -374,20 +392,16 @@ export function mount(canvas, stage, data, control) {
   stage.addEventListener('pointerup', release)
   stage.addEventListener('pointercancel', release)
   document.addEventListener('visibilitychange', wake)
-  observer.observe(document.body, {
-    subtree: true,
-    attributes: true,
-    attributeFilter: ['open'],
-    childList: true,
-  })
+
   window.addEventListener('scroll', wake)
   document.addEventListener('load', wake, true)
   ro.observe(stage)
   resize()
   return () => {
+    control.wake = null
     stage.onpointerover = stage.onpointerout = null
     cancelAnimationFrame(frame)
-    observer.disconnect()
+
     window.removeEventListener('scroll', wake)
     document.removeEventListener('load', wake, true)
     ro.disconnect()

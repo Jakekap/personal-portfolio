@@ -1,0 +1,285 @@
+dialog[data-motif] {
+  margin: 0;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  color: var(--paper);
+  border: 0;
+  border-radius: 0;
+  animation: none;
+  background:
+    radial-gradient(
+      ellipse at 25% 48%,
+      color-mix(in srgb, var(--tone) 25%, #0c0d10),
+      transparent 72%
+    ),
+    #0b0c0f;
+  --accent: var(--tone);
+}
+dialog[data-motif]::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+header,
+.work .library,
+.work .deckBar {
+  transition: opacity 0.28s ease;
+}
+body:has(.immersed) header,
+.immersed .library,
+.immersed .deckBar {
+  opacity: 0;
+}
+dialog:not(.arrived) article * {
+  animation-play-state: paused !important;
+}
+.stage {
+  touch-action: pan-y pinch-zoom;
+}
+html:has(dialog[open]) .machine {
+  height: 100dvh;
+}
+.world {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+dialog[data-motif] article {
+  position: relative;
+  display: grid;
+  min-height: 100%;
+  grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 5vw;
+  padding: clamp(90px, 12svh, 170px) 5vw 6vh;
+}
+dialog[data-motif] .dialogHead {
+  position: fixed;
+  inset: 0 0 auto;
+  padding: 14px 5vw;
+  background: linear-gradient(#08090bf2, transparent);
+  color: var(--tone);
+  z-index: 4;
+}
+.dialogHead .mono {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.dialogHead .mono:before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  background: currentColor;
+  box-shadow: 0 0 16px currentColor;
+}
+dialog[data-motif] .stage {
+  height: min(60svh, 39vw);
+  background: none;
+  overflow: visible;
+  filter: drop-shadow(0 22px 31px #0006);
+}
+dialog[data-motif] .stage > * {
+  animation: develop 0.58s cubic-bezier(0.17, 0.75, 0.2, 1) both;
+  min-height: 0;
+}
+
+dialog[data-motif] .viewerBar {
+  margin-top: 3vh;
+  padding: 12px 0;
+  border-top: 1px solid #fff4;
+}
+.film {
+  display: flex;
+  gap: 6px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--tone) transparent;
+  padding: 3px;
+}
+.film button {
+  flex: none;
+  width: 53px;
+  height: 40px;
+  opacity: 0.53;
+  border: 2px solid transparent;
+}
+.film button:is(:hover, [aria-pressed='true']) {
+  opacity: 1;
+  border-color: var(--tone);
+}
+.film :is(img, video) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.viewerBar span {
+  white-space: nowrap;
+}
+dialog[data-motif] .details {
+  animation: copyIn 0.6s ease-out both;
+}
+@keyframes copyIn {
+  from {
+    opacity: 0.1;
+    transform: translateY(28px);
+  }
+}
+dialog[data-motif] .details h2 {
+  font-size: clamp(45px, min(6.15vw, 13vh), 135px);
+  line-height: 1.07;
+  text-wrap: balance;
+}
+dialog[data-motif] .details p {
+  line-height: 1.46;
+  font-size: clamp(16px, 1.3vw, 26px);
+}
+dialog[data-motif] .details .tools {
+  color: var(--tone);
+  font:
+    500 13px/1.6 Plex,
+    monospace;
+}
+dialog[data-motif] .cta {
+  background: var(--tone);
+  color: #101012;
+  border: 0;
+}
+dialog[data-motif] .cta:hover {
+  background: white;
+}
+dialog[data-motif] .projectLinks button {
+  margin: 0;
+  border-top: 1px solid #fff4;
+  width: 100%;
+  justify-content: space-between;
+  padding: 22px 0 4px;
+}
+dialog.expanded[data-motif] article {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 75px 3vw 0;
+}
+dialog.expanded[data-motif] .stage {
+  height: calc(100dvh - 178px);
+  filter: none;
+}
+dialog.expanded .viewerBar {
+  margin: 0;
+}
+.cinema {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  aspect-ratio: 1.78;
+  gap: 2vw;
+  font: 400 6vw Anton;
+  text-transform: uppercase;
+  color: var(--tone);
+  background: linear-gradient(#100b09cc, #32160d88, #100b09cc);
+  border-block: 2px solid;
+}
+.cinema:hover {
+  color: white;
+}
+[data-motif='pyramid'] .stage img,
+[data-motif='leaves'] .stage img {
+  image-rendering: pixelated;
+}
+[data-motif='ink'] .stage img {
+  transform: rotate(-2deg);
+}
+@media (max-width: 850px) {
+  dialog[data-motif] article {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    align-content: center;
+    padding-block: 84px 22px;
+  }
+  dialog[data-motif] .stage {
+    height: min(43svh, 67vw);
+  }
+  dialog[data-motif] .details {
+    margin: 0;
+  }
+  dialog[data-motif] .details h2 {
+    font-size: clamp(43px, 11vw, 79px);
+  }
+  dialog[data-motif] .viewerBar {
+    gap: 8px;
+    margin-top: 14px;
+    padding: 9px 0;
+  }
+  .viewerBar .circle {
+    width: 38px;
+  }
+  .viewerBar span {
+    margin-right: 2px;
+    font-size: 10px;
+  }
+  .film button {
+    width: 42px;
+    height: 34px;
+  }
+  .cinema {
+    font-size: 11vw;
+  }
+  dialog.expanded[data-motif] .stage {
+    height: calc(100dvh - 160px);
+  }
+}
+
+/* Individual gallery entrances share the same final, uncropped frame. */
+[data-motif='breath'] {
+  --start: scale(0.86);
+  --opening: inset(9% round 40%);
+}
+[data-motif='gears'] {
+  --start: perspective(900px) rotateY(-42deg) rotateZ(-3deg);
+}
+[data-motif='orbit'] {
+  --start: translate(18%, -10%) rotate(10deg) scale(0.7);
+}
+[data-motif='fireflies'] {
+  --opening: circle(4%);
+  --end: circle(74%);
+}
+[data-motif='network'] {
+  --start: translateY(13%) scale(0.9) rotate(4deg);
+}
+[data-motif='pyramid'] {
+  --opening: polygon(50% 0, 50% 0, 55% 90%, 45% 90%);
+  --end: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+[data-motif='routes'] {
+  --opening: inset(0 95% 0 0);
+  --start: translateX(-8%);
+}
+[data-motif='radar'] {
+  --opening: inset(48% 0);
+  --start: scale(1.14);
+}
+[data-motif='wave'] {
+  --start: perspective(1000px) rotateX(35deg);
+}
+[data-motif='leaves'] {
+  --opening: inset(0 0 100% 0);
+  --start: translateY(-10%);
+}
+[data-motif='ink'] {
+  --start: rotate(-12deg) scale(0.84);
+}
+@keyframes develop {
+  from {
+    opacity: 0.25;
+    transform: var(--start, scale(0.93));
+    clip-path: var(--opening, inset(0));
+  }
+  to {
+    opacity: 1;
+    clip-path: var(--end, inset(0));
+  }
+}

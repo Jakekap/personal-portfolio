@@ -159,8 +159,9 @@ export function journey(scene, machine, control, data) {
       paused
         ? Number(pos <= H * (small ? 0.33 : 0.5))
         : 1 - ease(pos / H, small ? 0.06 : 0.12, small ? 0.46 : 0.89)
-    const bio = progress(top)
-    const mail = progress(end)
+    const retreat = 1 - ease(control.fly, 0, 0.32)
+    const bio = progress(top) * retreat
+    const mail = progress(end) * retreat
     const work = 1 - bio
     const profile = bio - mail
     const mix = (one, two, three) => one * work + two * profile + three * mail
@@ -187,7 +188,7 @@ export function journey(scene, machine, control, data) {
       item = project
       changed = t
     }
-    const pulse = paused ? 0 : Math.sin(Math.PI * ease(t - changed, 0, 0.49))
+    const pulse = paused || control.fly > 0 ? 0 : Math.sin(Math.PI * ease(t - changed, 0, 0.49))
     const slot = work * dock
     const opened = control.inspect ? 1 : 0
     focus = paused ? opened : damp(focus, opened, 9, dt)

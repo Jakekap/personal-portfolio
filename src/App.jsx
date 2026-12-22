@@ -16,6 +16,9 @@ import {
 import Hero, { Header } from './Hero'
 import { categories, video, translated } from './shared'
 import './style.css'
+import { Backdrop, themeFor } from './Worlds'
+import gsap from 'gsap'
+import './project.css'
 import { useMotion, tilt, untilt } from './Motion'
 
 function Link({ href, children, className }) {
@@ -47,19 +50,65 @@ function Visual({ src, title, full = false }) {
     )
   return <img src={src} alt={full ? title : ''} loading={full ? 'eager' : 'lazy'} />
 }
-function Project({ p, es, next, close }) {
+function Project({ p, es, next, close, controller, paused, leaving, finish }) {
   const modal = useRef()
   const [index, select] = useState(0),
     [large, zoom] = useState(false)
   const len = p.media.length
   const step = (offset) => select((i) => (i + offset + len) % len)
-  useEffect(() => {
+  const [tone, motif] = themeFor(p)
+  const film = useRef(),
+    swipe = useRef()
+  useLayoutEffect(() => {
     const el = modal.current
     el.showModal()
     return () => el.close()
   }, [])
+  useLayoutEffect(() => {
+    const el = modal.current,
+      rig = controller.current
+    rig.load?.(p)
+    el.inert = true
+    if (leaving) el.querySelector('.stage video')?.pause()
+    const backdrop = document.querySelector('main')
+    const update = () => {
+      const alpha = gsap.utils.clamp(0, 1, (rig.fly - 0.9) / 0.1)
+      el.style.opacity = alpha
+      backdrop.classList.toggle('immersed', rig.fly > 0.07)
+      el.classList.toggle('arrived', alpha > 0)
+      rig.wake?.()
+    }
+    update()
+    const tween = gsap.to(rig, {
+      fly: leaving ? 0 : 1,
+      duration:
+        paused || !rig.wake ? 0 : Math.abs((leaving ? 0 : 1) - rig.fly) * (leaving ? 0.87 : 1.08),
+      ease: 'power2.inOut',
+      onUpdate: update,
+      onComplete: () => {
+        if (leaving) finish()
+        else {
+          el.inert = false
+          el.querySelector('.dialogHead button').focus({ preventScroll: true })
+        }
+      },
+    })
+    return () => {
+      tween.kill()
+      backdrop.classList.remove('immersed')
+    }
+  }, [leaving, paused])
+  useLayoutEffect(() => {
+    film.current?.children[index]?.scrollIntoView({
+      block: 'nearest',
+      inline: 'nearest',
+      behavior: 'instant',
+    })
+  }, [index, large])
   return (
     <dialog
+      style={{ '--tone': tone }}
+      data-motif={motif}
       className={large ? 'expanded' : ''}
       ref={modal}
       aria-label={p.title}
@@ -77,6 +126,7 @@ function Project({ p, es, next, close }) {
         if (e.key === 'ArrowLeft') step(-1)
       }}
     >
+      <Backdrop motif={motif} tone={tone} paused={paused} index={index} />
       <article>
         <div className='dialogHead'>
           <span className='mono'>
@@ -86,9 +136,23 @@ function Project({ p, es, next, close }) {
             <X />
           </button>
         </div>
-        {len > 0 && (
+        {len > 0 ? (
           <div className='viewer'>
-            <div className='stage'>
+            <div
+              className='stage'
+              key={index}
+              onTouchStart={(e) => {
+                swipe.current = e.touches.length === 1 ? e.touches[0] : null
+              }}
+              onTouchEnd={(e) => {
+                const a = swipe.current,
+                  b = e.changedTouches[0]
+                if (!a || len < 2 || e.target.tagName === 'VIDEO') return
+                const dx = b.clientX - a.clientX
+                if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(b.clientY - a.clientY) * 1.7)
+                  step(dx < 0 ? 1 : -1)
+              }}
+            >
               <Visual src={p.media[index]} title={p.title + ' · ' + (index + 1)} full key={index} />
             </div>
             <div className='viewerBar'>
@@ -101,6 +165,20 @@ function Project({ p, es, next, close }) {
               </button>
               {len > 1 && (
                 <>
+                  {!large && (
+                    <div className='film' ref={film}>
+                      {p.media.map((src, i) => (
+                        <button
+                          key={i}
+                          onClick={() => select(i)}
+                          aria-pressed={index === i}
+                          aria-label={(es ? 'Ver archivo ' : 'Show media ') + (i + 1)}
+                        >
+                          <Visual src={src} title={p.title} />
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   <span className='mono' aria-live='polite'>
                     {index + 1} / {len}
                   </span>
@@ -122,6 +200,16 @@ function Project({ p, es, next, close }) {
               )}
             </div>
           </div>
+        ) : (
+          <a
+            className='cinema'
+            href={p.demo || p.repo || undefined}
+            target='_blank'
+            rel='noopener noreferrer'
+          >
+            <span>{p.title}</span>
+            {(p.demo || p.repo) && <Play size={54} />}
+          </a>
         )}
         {!large && (
           <div className='details'>
@@ -164,8 +252,15 @@ function Work({ projects, es, category, setCategory, open, paused, controller })
   const index = Math.min(current, items.length - 1)
   const active = items[index]
   useLayoutEffect(() => {
+    controller.current.load = (p) => {
+      const i = items.indexOf(p)
+      if (i >= 0) select(i)
+    }
+  })
+  useLayoutEffect(() => {
     const root = gallery.current
     function follow() {
+      if (controller.current.locked) return
       const { top, bottom } = root.getBoundingClientRect()
       if (top > innerHeight || bottom < 0) return
       const nearest = stops.current.reduce(
@@ -324,9 +419,9 @@ function Work({ projects, es, category, setCategory, open, paused, controller })
               className='project'
               data-loaded={index === i}
               onPointerEnter={(event) => {
-                if (event.pointerType !== 'touch') select(i)
+                if (!controller.current.locked && event.pointerType !== 'touch') select(i)
               }}
-              onFocus={() => select(i)}
+              onFocus={() => !controller.current.locked && select(i)}
               onClick={() => open(p)}
               style={{ '--order': i }}
             >
@@ -483,7 +578,7 @@ export default function App({ data, preview = false }) {
   const [lang, language] = useState(() =>
     preview ? data.lang : localStorage.getItem('jk-lang') || data.lang,
   )
-  const controller = useRef({ progress: 0 })
+  const controller = useRef({ progress: 0, fly: 0 })
   const [category, setCategory] = useState('')
   const [id, choose] = useState('')
   const [phase, setPhase] = useState(0)
@@ -502,7 +597,14 @@ export default function App({ data, preview = false }) {
     bookmark.current = null
   }, [paused])
   const projects = data.projects.filter((p) => !p.hidden)
-  const selected = projects.find((p) => p.id === id)
+  const [last, setLast] = useState('')
+  const selected = projects.find((p) => p.id === (id || last))
+  useLayoutEffect(() => {
+    if (id && selected) {
+      setLast(id)
+      controller.current.locked = true
+    } else if (!last) controller.current.locked = false
+  }, [id, last])
   const es = lang === 'es'
   const t = (value) => translated(value, lang)
   useEffect(() => {
@@ -523,7 +625,9 @@ export default function App({ data, preview = false }) {
     if (preview) return
     function route(event) {
       const hash = location.hash
-      choose(hash.startsWith('#/project/') ? hash.slice(10) : '')
+      const project = hash.startsWith('#/project/') ? hash.slice(10) : ''
+      if (project && !event) document.getElementById('work').scrollIntoView({ behavior: 'instant' })
+      choose(project)
       if (oldFilters[hash]) setCategory(oldFilters[hash])
       const target = routes[hash] || (oldFilters[hash] ? 'work' : hash.slice(1))
       if (target && (!event || hash.startsWith('#/')))
@@ -534,6 +638,7 @@ export default function App({ data, preview = false }) {
     return () => window.removeEventListener('hashchange', route)
   }, [])
   function open(p, replace = false) {
+    controller.current.tap?.()
     choose(p.id)
     if (!preview)
       history[replace ? 'replaceState' : 'pushState']({ project: true }, '', '#/project/' + p.id)
@@ -586,7 +691,11 @@ export default function App({ data, preview = false }) {
       </main>
       {selected && (
         <Project
-          key={id}
+          key={selected.id}
+          controller={controller}
+          paused={paused}
+          leaving={!id}
+          finish={() => setLast('')}
           p={selected}
           es={es}
           close={close}

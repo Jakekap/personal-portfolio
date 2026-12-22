@@ -4,11 +4,11 @@ Portafolio bilingüe construido con React, Vite, Three.js, GSAP ScrollTrigger y 
 
 La consola acompaña el recorrido en un único lienzo WebGL 2. El sonido se activa bajo demanda.
 
-- **Proyectos** carga un cartucho al desplazarte, pasar el puntero sobre una ficha o usar las flechas laterales. Las teclas A y B y las flechas del teclado también cambian el proyecto. Pulsa la consola para abrirlo. La pantalla utiliza la portada local o, si falta o es externa, el título y el número del proyecto.
+- **Proyectos** carga un cartucho al desplazarte, pasar el puntero sobre una ficha o usar las flechas laterales. Las teclas A y B y las flechas del teclado también cambian el proyecto. Pulsa la consola o la tarjeta para acercarte a su pantalla y entrar en el proyecto. Usa las miniaturas, las flechas o un gesto horizontal sobre las imágenes. La X y Escape devuelven la cámara al cartucho. En una imagen ampliada, el primer Escape reduce la imagen. La pausa y el movimiento reducido omiten el viaje de cámara. La pantalla utiliza la portada local o, si falta o es externa, el título y el número del proyecto.
 - **Sobre mí** muestra una credencial con la foto y el nombre guardados en el editor. Pulsa la credencial para ampliarla y elige una tecnología para verla en la consola.
 - **Contacto** abre el programa de correo al pulsar la consola. El botón para copiar la dirección muestra una marca de confirmación en pantalla cuando se completa la copia.
 
-El modelo vive en `src/console.js`. La cámara y la interacción se gestionan en `src/machine.js` y `src/journey.js`. Los accesorios se generan en `src/props.js`. Si el sistema no dispone de WebGL 2, se muestran vistas estáticas de la consola y la foto. La galería, el CV y los enlaces de contacto siguen disponibles.
+El modelo vive en `src/console.js`. La cámara y la interacción se gestionan en `src/machine.js` y `src/journey.js`. Los accesorios se generan en `src/props.js`. El estilo de cada proyecto se define por su identificador en `src/Worlds.jsx`. Las nuevas fichas heredan un tema según su categoría. Si el sistema no dispone de WebGL 2, se muestran vistas estáticas de la consola y la foto. La galería, el CV y los enlaces de contacto siguen disponibles.
 
 ## Editar en Windows
 
