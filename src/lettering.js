@@ -85,10 +85,10 @@ function outline(letter) {
   }
   const geo = new T.ExtrudeGeometry(s, {
     depth: 0.18,
-    curveSegments: 12,
+    curveSegments: 24,
     bevelEnabled: true,
-    bevelSegments: 2,
-    bevelSize: 0.031,
+    bevelSegments: 3,
+    bevelSize: 0.038,
     bevelThickness: 0.02,
   })
   geo.translate(-0.5, -0.5, -0.09)
@@ -96,7 +96,6 @@ function outline(letter) {
 }
 
 const pi = Math.PI,
-  mix = T.MathUtils.lerp,
   smooth = T.MathUtils.smoothstep
 const orientations = [
   [0, 0, 1, 0, 0],
@@ -111,12 +110,48 @@ const ivory = new T.Color('#fffdf4'),
   ink = new T.Color('#171715'),
   orange = new T.Color('#ff4b16')
 export function mountLetters(mark, link) {
-  const canvas = mark.querySelector('canvas'),
-    label = link.querySelector('.brandName')
-  const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true })
-  const scene = new T.Scene(),
-    camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 20)
+  const canvas = mark.querySelector('canvas')
+  const renderer = new T.WebGLRenderer({ canvas, alpha: true })
+  const scene = new T.Scene()
+  const camera = new T.OrthographicCamera(-1.16, 1.16, 1.16, -1.16, 0.1, 20)
   camera.position.z = 10
+
+  // Resolve each display pixel from a 4x4 footprint. Interpolate premultiplied
+  // samples so empty pixels at the silhouette can't create a dark fringe.
+  const target = new T.WebGLRenderTarget(1, 1, { samples: 4, colorSpace: T.SRGBColorSpace })
+  const resolve = new T.Mesh(
+    new T.PlaneGeometry(2, 2),
+    new T.ShaderMaterial({
+      uniforms: { source: { value: target.texture }, stroke: { value: 1 } },
+      vertexShader: `void main(){gl_Position=vec4(position.xy,0.,1.);}`,
+      fragmentShader: `uniform sampler2D source;
+    uniform float stroke;
+    void main(){
+      vec2 pixel=1./vec2(textureSize(source,0));
+      vec2 uv=gl_FragCoord.xy*4.*pixel;
+      vec4 c=(texture2D(source,uv+pixel)+texture2D(source,uv-pixel)
+        +texture2D(source,uv+vec2(pixel.x,-pixel.y))
+        +texture2D(source,uv+vec2(-pixel.x,pixel.y)))*.25;
+      gl_FragColor=vec4(c.rgb/max(c.a,.0001),c.a);
+      #include <colorspace_fragment>
+      // A subpixel ink contour keeps bright bevels distinct on the paper background.
+      vec2 stepUV=pixel*stroke;
+      float mask=0.;
+      for(int i=0;i<8;i++){
+        float angle=float(i)*.78539816;
+        vec2 q=uv+stepUV*vec2(cos(angle),sin(angle));
+        float coverage=(texture2D(source,q+pixel).a+texture2D(source,q-pixel).a+
+          texture2D(source,q+vec2(pixel.x,-pixel.y)).a+texture2D(source,q+vec2(-pixel.x,pixel.y)).a)*.25;
+        mask=max(mask,coverage);
+      }
+      float rim=max(mask-c.a,0.)*.97;
+      gl_FragColor=vec4(gl_FragColor.rgb*c.a+vec3(.09)*rim,c.a+rim);
+    }`,
+      depthTest: false,
+      depthWrite: false,
+    }),
+  )
+  resolve.frustumCulled = false
   const light = new T.DirectionalLight(0xffffff, 1.85)
   light.position.set(-3, 6, 5)
   scene.add(light, new T.AmbientLight(0xffffff, 2.12))
@@ -125,7 +160,7 @@ export function mountLetters(mark, link) {
   const letters = Array.from('JAKEKAP', (char, i) => {
     if (!geometries.has(char)) geometries.set(char, outline(char))
     const face = new T.MeshLambertMaterial(),
-      edge = new T.MeshLambertMaterial()
+      edge = new T.MeshBasicMaterial()
     const mesh = new T.Mesh(geometries.get(char), [face, edge])
     scene.add(mesh)
     const [x, y, z, rx, ry] = orientations[i]
@@ -135,73 +170,50 @@ export function mountLetters(mark, link) {
     const rotation = home.clone().multiply(new T.Quaternion().setFromEuler(new T.Euler(rx, ry, 0)))
     return { mesh, origin, rotation, face, edge }
   })
-  const axis = new T.Euler(),
-    flat = new T.Quaternion(),
-    turn = new T.Quaternion()
-  let span = 0
+  const axis = new T.Euler()
+  const turn = new T.Quaternion()
   const clock = { t: 0 }
   function render() {
-    const t = clock.t
-    label.style.opacity = 1 - smooth(t, 0, 0.19) + smooth(t, 2.23, 2.46)
     for (const [i, { mesh, origin, rotation, face, edge }] of letters.entries()) {
-      // Lead with the farthest letter so trajectories stay in order.
-      // A second wave starts at the J and passes through the open word.
-      const u = t - (6 - i) * 0.034
-      const out = smooth(u, 0.03, 0.52)
-      const back = smooth(t - i * 0.029, 1.77, 2.28)
+      const front = i < 3
+      const t = clock.t - [0.025, 0, 0.05, 0.04, 0.02, 0.06, 0][i]
+      const out = smooth(t, 0, 0.33)
+      const back = smooth(t, 1, 1.45)
       const spread = out * (1 - back)
-      const spin = smooth(t - i * 0.069, 0.46, 1.22)
-      const arc = Math.sin(spread * pi)
-      const lift = Math.sin(spin * pi)
-      const settle = smooth(t - i * 0.069, 1.18, 1.53)
-      const recoil = Math.sin(settle * 2 * pi) * (1 - settle) * 0.14
-      const bounce = Math.sin(back * pi) * Math.sin(2 * pi * back) * 0.08
-      const width = span / 7
-      const target = (i + 0.5) * width - 0.71
-      mesh.position.set(
-        mix(origin.x, target, spread) + arc * (i - 3) * 0.047,
-        mix(origin.y, 0, spread) +
-          arc * (i % 2 === 0 ? 0.21 : -0.16) +
-          lift * 0.21 +
-          bounce -
-          recoil * 0.27,
-        origin.z * (1 - spread) + 0.25 * lift,
-      )
-      const scale = i === 6 ? 0.64 : i > 2 ? 0.87 : 1
-      const size = mix(scale, Math.min(1.1, width * 1.28), spread)
-      mesh.scale.set(
-        mix(scale, width * 0.81, spread),
-        size * (1 - recoil * 0.48) * mix(i === 1 || i === 5 ? 1 : 0.82, 1, spread),
-        mix(0.67, 1.24, spread),
-      )
+      const spin = smooth(t, 0.22, 1.16)
+      const settle = smooth(t, 1.1, 1.48)
+      const recoil = 0.14 * Math.sin(2 * pi * settle) * (1 - settle)
+      // Preserve the cube's centre. Each glyph moves along its original
+      // radius, then turns in its own coordinate system about its midpoint.
+      mesh.position.copy(origin).multiplyScalar(1 + spread * (front ? 0.53 : 0.24))
+      const scale = (i === 6 ? 0.64 : i > 2 ? 0.87 : 1) * (1 - spread * (front ? 0.22 : 0.33))
+      mesh.scale.set(scale, scale * (i === 1 || i === 5 ? 1 : 0.82), 0.67)
+      const tilt = 0.8 * Math.sin(spin * pi)
       axis.set(
-        0.28 * lift,
-        spin * 2 * pi + recoil,
-        arc * (i - 3) * 0.09 + bounce + 0.12 * Math.sin(spin * 2 * pi),
+        tilt * (i === 1 ? 0.45 : -0.12),
+        tilt * (i === 0 ? 0.45 : i === 2 ? -0.45 : 0),
+        (i % 2 ? -1 : 1) * (spin * 2 * pi + recoil),
       )
-      mesh.quaternion.copy(rotation).slerp(flat, spread).premultiply(turn.setFromEuler(axis))
-      face.color.copy(ivory).lerp(ink, smooth(spread, 0.07, 0.95))
-      edge.color.copy(ink).lerp(orange, smooth(spread, 0, 0.63))
+      mesh.quaternion.copy(rotation).multiply(turn.setFromEuler(axis))
+      face.color.copy(ivory).lerp(ink, front ? 0 : spread * 0.88)
+      edge.color.copy(ink).lerp(orange, front ? spread * 0.87 : 0)
     }
+    renderer.setRenderTarget(target)
     renderer.render(scene, camera)
+    renderer.setRenderTarget(null)
+    renderer.render(resolve, camera)
   }
   function size() {
-    const unit = parseFloat(getComputedStyle(mark).fontSize)
-    span = link.clientWidth / unit
-    const width = span + 0.76
-    canvas.style.width = width + 'em'
-    camera.left = -1.09
-    camera.right = width - 1.09
-    camera.top = 1.12
-    camera.bottom = -1.12
-    camera.updateProjectionMatrix()
-    renderer.setSize(Math.ceil(width * unit * 3), Math.ceil(2.24 * unit * 3), false)
+    const pixels = Math.max(1, Math.round(canvas.clientWidth * window.devicePixelRatio))
+    resolve.material.uniforms.stroke.value = 2.55 * window.devicePixelRatio
+    renderer.setSize(pixels, pixels, false)
+    target.setSize(pixels * 4, pixels * 4)
     render()
     mark.classList.add('ready')
   }
   const tween = gsap.to(clock, {
-    t: 2.47,
-    duration: 2.47,
+    t: 1.55,
+    duration: 1.55,
     paused: true,
     ease: 'none',
     onUpdate: render,
@@ -215,17 +227,18 @@ export function mountLetters(mark, link) {
   function reset() {
     tween.pause(0)
     mark.classList.remove('ready')
-    label.style.opacity = ''
   }
   const resize = new ResizeObserver(size)
   size()
-  resize.observe(link)
+  resize.observe(canvas)
+  window.addEventListener('resize', size)
   link.addEventListener('pointerenter', play)
   link.addEventListener('focus', focus)
   canvas.addEventListener('webglcontextlost', reset)
   canvas.addEventListener('webglcontextrestored', size)
   return () => {
     resize.disconnect()
+    window.removeEventListener('resize', size)
     link.removeEventListener('pointerenter', play)
     link.removeEventListener('focus', focus)
     canvas.removeEventListener('webglcontextlost', reset)
@@ -237,6 +250,9 @@ export function mountLetters(mark, link) {
       face.dispose()
       edge.dispose()
     })
+    resolve.material.dispose()
+    resolve.geometry.dispose()
+    target.dispose()
     renderer.dispose()
   }
 }
