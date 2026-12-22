@@ -84,6 +84,13 @@ export default function Hero({
     canvas = useRef()
 
   const [failed, fail] = useState(false)
+  const [silent, mute] = useState(false)
+  const [game, setGame] = useState('')
+  const playing = game && game !== 'title'
+  useLayoutEffect(() => {
+    state.current.onGame = setGame
+    state.current.mute = mute
+  }, [])
 
   useEffect(() => {
     let gone = false,
@@ -191,7 +198,7 @@ export default function Hero({
       className={'hero' + (failed ? ' fallback' : '') + (paused ? ' paused' : '')}
     >
       <canvas ref={canvas} className='machine' aria-hidden='true' />
-      <div className='poster'>
+      <div className={'poster' + (playing ? ' gaming' : '')}>
         <h1 className='wordmark' aria-label={data.brand}>
           <svg viewBox='0 0 1200 240' preserveAspectRatio='none' aria-hidden='true'>
             <text x='0' y='235' textLength='1189' lengthAdjust='spacingAndGlyphs'>
@@ -207,7 +214,7 @@ export default function Hero({
             <img className='stillParts' alt='' src='/worlds/parts.webp' />
           </>
         )}
-        <div className='identity'>
+        <div className='identity' inert={!!playing}>
           <span className='edition mono'>
             {t(data.eyebrow)} <span>©{new Date().getFullYear()}</span>
           </span>
@@ -237,9 +244,37 @@ export default function Hero({
             </a>
           ))}
         </div>
+        {game && (
+          <div className='gameBar mono'>
+            <button onClick={() => state.current.press('a')}>
+              {game === 'title'
+                ? es
+                  ? 'A · Jugar'
+                  : 'A · Play'
+                : game === 'run'
+                  ? es
+                    ? 'A · Pausa'
+                    : 'A · Pause'
+                  : game === 'pause'
+                    ? es
+                      ? 'A · Seguir'
+                      : 'A · Resume'
+                    : es
+                      ? 'A · Reintentar'
+                      : 'A · Retry'}
+            </button>
+            {playing && (
+              <button aria-pressed={!silent} onClick={() => state.current.press('select')}>
+                FX {silent ? 'OFF' : 'ON'}
+              </button>
+            )}
+            <button onClick={() => state.current.press('exit')}>{es ? 'Salir' : 'Exit'} ×</button>
+          </div>
+        )}
         {!failed && (
           <button
             className='hint mono'
+            hidden={!!game}
             onClick={() => state.current.press?.(1)}
             aria-label={es ? 'Cambiar pantalla de la consola' : 'Change console display'}
             title={
@@ -258,7 +293,7 @@ export default function Hero({
                 : 'Drag to rotate'}
           </button>
         )}
-        <a href='#work' className='scrollButton' onClick={() => onFilter('')}>
+        <a inert={!!playing} href='#work' className='scrollButton' onClick={() => onFilter('')}>
           {t(data.cta)}
           <i>
             <ArrowDown />

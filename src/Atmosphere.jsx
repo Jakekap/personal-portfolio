@@ -92,7 +92,7 @@ export function AtmosphereControls({ scene, es, paused, toggle }) {
               <i key={i} style={{ height: h, animationDelay: -i * 0.16 + 's' }} />
             ))}
           </span>
-          {es ? 'Sonido' : 'Sound'} <span>{sound ? 'On' : 'Off'}</span>
+          {es ? 'Música' : 'Music'} <span>{sound ? 'On' : 'Off'}</span>
         </button>
       )}
       <button className='pause' aria-label={label} title={label} onClick={toggle}>

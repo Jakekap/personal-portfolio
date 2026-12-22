@@ -397,13 +397,10 @@ function Studio({ initial }) {
                   {text('cta', 'Botón principal')}
                 </div>
               </section>
-              <Media
-                {...media}
-                title='Imágenes de la pantalla 3D'
-                images
-                items={data.worlds}
-                change={(value) => edit(() => (data.worlds = value))}
-              />
+              <p>
+                La pantalla de la consola usa la primera imagen de cada proyecto visible, en el
+                orden de la galería.
+              </p>
             </>
           )}
           {tab === 1 && !p && (

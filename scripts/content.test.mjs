@@ -29,7 +29,7 @@ test('El español y el inglés son alternativas si falta una traducción', () =>
 test('El editor bloquea URLs inseguras, identificadores repetidos y portadas vacías', () => {
   for (const change of [
     (d) => d.projects.push(d.projects[0]),
-    (d) => (d.worlds = []),
+    (d) => (d.portrait = ''),
     (d) => (d.projects[0].repo = 'javascript:alert(1)'),
     (d) => d.links.push({ name: 'test', url: 'file:///secret' }),
     (d) => d.projects.forEach((p) => (p.hidden = true)),

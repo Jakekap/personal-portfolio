@@ -1,3 +1,4 @@
+import { handheld } from './handheld'
 import { journey } from './journey'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -173,7 +174,8 @@ export function mount(canvas, stage, data, control) {
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(29, 1, 0.05, 100)
   const reflections = lighting(renderer, scene)
-  const machine = buildConsole(scene, data.brand, data.worlds)
+  const machine = buildConsole(scene, data.brand)
+  const pad = handheld(data, control, wake)
   const { model, parts, keys } = machine
   const position = journey(scene, machine, control, data)
   const accents = satellites(scene),
@@ -217,7 +219,7 @@ export function mount(canvas, stage, data, control) {
     if (control.locked) return
     const r = canvas.getBoundingClientRect()
     target.set((2 * (e.clientX - r.left)) / r.width - 1, 1 - (2 * (e.clientY - r.top)) / r.height)
-    if (down) {
+    if (down && !pad.playing) {
       const dx = e.clientX - down.x,
         dy = e.clientY - down.y
       down.distance += Math.abs(dx) + Math.abs(dy)
@@ -234,32 +236,36 @@ export function mount(canvas, stage, data, control) {
       return
     move(e)
     stage.setPointerCapture(e.pointerId)
+    if (pad.playing) {
+      interact()
+      return
+    }
     down = { x: e.clientX, y: e.clientY, distance: 0 }
     vx = vy = 0
   }
+  function interact() {
+    ray.setFromCamera(target, cam)
+    const hit = ray
+      .intersectObject(model, true)
+      .find((h) => h.object.visible && h.object.parent.visible)
+    if (hit) {
+      const local = model.worldToLocal(hit.point)
+      pad.hit(local.x, local.y)
+    }
+  }
   function release(e) {
     if (!down) return
-    if (down.distance < 6 && e.type === 'pointerup') {
-      pointer.copy(target)
-      ray.setFromCamera(pointer, cam)
-      const hit = ray.intersectObject(model, true)[0]
-      if (hit) control.press(hit.point.x < 0 ? -1 : 1)
-    }
+    if (down.distance < 6 && e.type === 'pointerup') interact()
     down = null
   }
   control.tap = () => {
     if (!control.paused) pressed = 0.34
     wake()
   }
-  control.press = (direction) => {
-    control.tap()
-    machine.advance(direction)
-    window.dispatchEvent(new Event('console-press'))
-    wake()
-  }
+  control.press = (direction) => pad.press(direction === 1 ? 'a' : direction)
   function keysDown(event) {
     if (
-      event.repeat ||
+      scrollY > 40 ||
       event.altKey ||
       event.metaKey ||
       event.ctrlKey ||
@@ -270,8 +276,7 @@ export function mount(canvas, stage, data, control) {
       event.target.closest('input,textarea,select')
     )
       return
-    if (event.key === 'ArrowRight' || event.code === 'KeyA') control.press(1)
-    if (event.key === 'ArrowLeft' || event.code === 'KeyB') control.press(-1)
+    pad.key(event)
   }
   // Orbit around the physical LCD, then dolly in until the image covers both axes.
   const lcd = new T.Vector3(),
@@ -358,10 +363,15 @@ export function mount(canvas, stage, data, control) {
       part.position.y = [-0.12, 0.04, 0, 0.23, -0.12][i] * open
     })
     keys.forEach((key, i) => {
-      key.position.z = 0.517 - Math.min(1, pressed * 5) * 0.076 * (i ? 1 : 0.56)
+      key.position.z =
+        0.517 - Math.min(1, pressed * 5) * 0.076 * (pad.button === (i ? 'a' : 'b') ? 1 : 0.05)
     })
+    const tilt = pressed * 0.5
+    machine.cross.rotation.x = pad.button === 'up' ? -tilt : pad.button === 'down' ? tilt : 0
+    machine.cross.rotation.y = pad.button === 'left' ? -tilt : pad.button === 'right' ? tilt : 0
+    const cover = pad.update(dt, scrollY < 40 && !control.locked, model, view, cam.aspect)
     const screen = position(cam, t, dt, p, W, H, view, mx, my)
-    machine.update(t, mx, my, pressed, screen)
+    machine.update(t, mx, my, pressed, screen || cover)
     pressed = Math.max(0, pressed - dt)
     if (p < 1)
       shadow.style.transform =
@@ -398,6 +408,7 @@ export function mount(canvas, stage, data, control) {
   ro.observe(stage)
   resize()
   return () => {
+    pad.dispose()
     control.wake = null
     stage.onpointerover = stage.onpointerout = null
     cancelAnimationFrame(frame)

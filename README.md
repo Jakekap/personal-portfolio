@@ -1,6 +1,6 @@
 # Jakekap · Portafolio de Christian Andrade
 
-Portafolio bilingüe construido con React, Vite, Three.js, GSAP ScrollTrigger y Web Audio. Arrastra la consola para girarla y pulsa un lado u otro para cambiar la pantalla. También puedes usar las teclas A y B o las flechas del teclado. Al hacer scroll se separan la placa, la carcasa y los mandos. Cada categoría abre la galería filtrada. La pausa y las preferencias de movimiento reducido permiten saltar directamente al contenido.
+Portafolio bilingüe construido con React, Vite, Three.js, GSAP ScrollTrigger y Web Audio. Arrastra la consola para girarla y toca la pantalla para avanzar por los proyectos. También puedes usar las teclas A y B o las flechas del teclado. Al hacer scroll se separan la placa, la carcasa y los mandos. Cada categoría abre la galería filtrada. La pausa y las preferencias de movimiento reducido permiten saltar directamente al contenido.
 
 La consola acompaña el recorrido en un único lienzo WebGL 2. El sonido se activa bajo demanda.
 
@@ -9,6 +9,14 @@ La consola acompaña el recorrido en un único lienzo WebGL 2. El sonido se acti
 - **Contacto** abre el programa de correo al pulsar la consola. El botón para copiar la dirección muestra una marca de confirmación en pantalla cuando se completa la copia.
 
 El modelo vive en `src/console.js`. La cámara y la interacción se gestionan en `src/machine.js` y `src/journey.js`. Los accesorios se generan en `src/props.js`. El estilo de cada proyecto se define por su identificador en `src/Worlds.jsx`. Las nuevas fichas heredan un tema según su categoría. Si el sistema no dispone de WebGL 2, se muestran vistas estáticas de la consola y la foto. La galería, el CV y los enlaces de contacto siguen disponibles.
+
+## Snake
+
+La pantalla de la portada cambia cada cuatro segundos. También puedes tocarla o pulsar A para avanzar y B para retroceder. Al final aparece Snake. Desde la cara inicial puedes llegar directamente con la flecha izquierda.
+
+- A o START inicia, pausa, reanuda o reinicia tras perder. Usa la cruceta de la consola o las flechas del teclado para girar.
+- SELECT o M activa y silencia los efectos, independientes de la música. B pausa y una segunda pulsación sale. Escape sale directamente.
+- El récord queda en el navegador. La partida se pausa al salir de la portada o cambiar de pestaña. Con movimiento reducido, avanza manualmente. El juego requiere WebGL 2.
 
 ## Editar en Windows
 
@@ -19,7 +27,7 @@ Abre **Abrir estudio.cmd** con doble clic. En una instalación nueva necesitas N
 
 1. Elige **Portada**, **Proyectos**, **Perfil** o **Contacto**. Cambia entre ES y EN para editar los textos traducibles. El idioma inicial de los visitantes se elige en Portada.
 2. En Proyectos, pulsa la miniatura para abrir una ficha. Las flechas ordenan los proyectos o sus archivos. El ojo permite ocultar un proyecto. El primer archivo de cada ficha se usa como portada.
-3. Arrastra imágenes, GIF, MP4 o WebM de hasta 48 MB. Para YouTube usa el campo de enlace del proyecto. En Portada puedes elegir qué imágenes aparecen al pulsar la pantalla de la consola. Usa archivos locales o URLs que permitan el uso de la imagen en un canvas externo mediante CORS.
+3. Arrastra imágenes, GIF, MP4 o WebM de hasta 48 MB. Para YouTube usa el campo de enlace del proyecto. La pantalla toma una imagen de cada proyecto visible siguiendo el orden del editor. Si solo tiene vídeo, se usa un fotograma. Los enlaces externos necesitan permiso CORS para verse en la consola.
 4. **Vista previa** abre una copia del borrador en otra pestaña. **Guardar** escribe en `content.json`. El estado anterior queda en `.studio/previous.json` hasta el siguiente guardado. Para restaurarlo, copia el archivo sobre `content.json` y recarga.
 5. **Preparar Pages** compila y actualiza la carpeta local `../jakekap.github.io`. Revisa el resultado antes de publicar. El botón no hace commit ni push.
 
@@ -43,4 +51,4 @@ El repositorio de publicación conserva `.portfolio-files.json`, que identifica 
 
 El panel y sus rutas de escritura solo existen en desarrollo y aceptan solicitudes locales. Evita exponer el servidor de desarrollo mediante túneles. En producción los visitantes pueden contactar por correo o copiar la dirección, sin formularios de terceros.
 
-Las imágenes de la pantalla de la consola se documentan en [Dirección de arte](docs/arte.md). Las fuentes Anton, Geist e IBM Plex Mono se sirven localmente con sus licencias.
+Las fuentes Anton, Geist e IBM Plex Mono se sirven localmente con sus licencias.

@@ -1805,3 +1805,54 @@ footer .base {
     padding-top: 88px;
   }
 }
+
+.gameBar {
+  position: absolute;
+  bottom: 2.2%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  gap: 6px;
+}
+.gameBar button {
+  padding: 9px 13px;
+  border-radius: 24px;
+  color: #fff;
+  background: #161615;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+.gameBar button:first-child,
+.gameBar button:hover {
+  background: #ff4b16;
+  color: #111;
+}
+.poster.gaming {
+  cursor: pointer;
+  touch-action: none;
+}
+.gaming .wordmark {
+  opacity: 0.075 !important;
+}
+.gaming .identity,
+.gaming .scrollButton {
+  visibility: hidden !important;
+}
+@media (max-height: 620px) {
+  .gameBar {
+    bottom: 1%;
+  }
+  .gameBar button {
+    padding: 6px 10px;
+  }
+}
+.hint[hidden] {
+  display: none;
+}
+@media (max-width: 360px) {
+  .gameBar button {
+    padding-inline: 9px;
+  }
+}

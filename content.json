@@ -19,11 +19,6 @@
     "es": "Ver proyectos",
     "en": "Explore work"
   },
-  "worlds": [
-    "/worlds/eclipse.webp",
-    "/worlds/threshold.webp",
-    "/worlds/aurora.webp"
-  ],
   "portrait": "/media/aboutMe/chris.webp",
   "bio": {
     "es": "Soy ingeniero en Diseño de Entretenimiento Digital. Trabajo entre el código y el arte. Me interesa tanto cómo se siente navegar una interfaz como la luz que da vida a un escenario en 3D.",

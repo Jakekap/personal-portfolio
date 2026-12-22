@@ -25,7 +25,7 @@ export function external(url) {
   }
 }
 export function files(data) {
-  return [data.portrait, ...data.worlds, ...data.projects.flatMap((p) => p.media)]
+  return [data.portrait, ...data.projects.flatMap((p) => p.media)]
 }
 export function validate(data) {
   const required = (v) => typeof v === 'string' && v.trim()
@@ -43,8 +43,7 @@ export function validate(data) {
     data.links.some((l) => !required(l.name) || !external(l.url))
   )
     throw Error('Revisa el CV y los enlaces de contacto. Usa https://')
-  if (!data.worlds.length || [data.portrait, ...data.worlds].some(video))
-    throw Error('Usa imágenes en el retrato y en las escenas.')
+  if (video(data.portrait)) throw Error('Usa una imagen para el retrato.')
   if (files(data).some((url) => !(localFile(url) || external(url))))
     throw Error('Revisa las rutas de los archivos o usa una URL https://')
   if (!data.projects.some((p) => !p.hidden)) throw Error('Deja al menos un proyecto visible.')

@@ -78,21 +78,10 @@ function label(parent, value, width, x, y, z, color = '#271913', size = 54) {
   return mesh(parent, new T.PlaneGeometry(width, width / 6), ink(map), x, y, z)
 }
 
-function display(worlds) {
+function display() {
   const map = texture(640, 432, () => {})
   const c = map.image.getContext('2d')
-  let last = '',
-    index = 0
-  const images = worlds.map((src) => {
-    const img = new Image()
-    img.crossOrigin = 'anonymous'
-    img.src = src
-    return img
-  })
-  function advance(dir) {
-    index = (index + dir + images.length + 1) % (images.length + 1)
-    last = ''
-  }
+  let last = ''
   function update(t, mx, my, press, slide) {
     const blink = t % 4.9 < 0.15 && t > 1
     const happy = press > 0
@@ -110,18 +99,8 @@ function display(worlds) {
         for (let i = 0; i < row.length; i++)
           if (row[i] === '1') c.fillRect(x + i * s, y + j * s, s, s)
     }
-    const pic = images[index - 1]
     if (slide) {
       slide.paint(c, pixels)
-    } else if (pic?.naturalWidth) {
-      const scale = Math.max(640 / pic.width, 432 / pic.height)
-      c.drawImage(
-        pic,
-        (640 - pic.width * scale) * 0.78,
-        (432 - pic.height * scale) * 0.5,
-        pic.width * scale,
-        pic.height * scale,
-      )
     } else {
       c.save()
       c.translate(px, py)
@@ -151,7 +130,7 @@ function display(worlds) {
     map.needsUpdate = true
   }
   update(0, 0, 0, 0)
-  return { map, update, advance }
+  return { map, update }
 }
 function circuit() {
   return texture(768, 1152, (c, w, h) => {
@@ -210,7 +189,7 @@ export function batch(group) {
     mesh(group, geom, mat)
   }
 }
-export function buildConsole(scene, brand, worlds) {
+export function buildConsole(scene, brand) {
   const model = new T.Group()
   scene.add(model)
   const parts = Array.from({ length: 5 }, () => {
@@ -321,7 +300,7 @@ export function buildConsole(scene, brand, worlds) {
   shell(glass, rubber, 2.615, 2.123, 0.104, 0.158, 0.041, 0, 0.94, 0.424)
   shell(glass, black, 2.57, 2.077, 0.047, 0.15, 0.02, 0, 0.94, 0.467)
   shell(glass, key, 2.29, 1.577, 0.032, 0.08, 0.014, 0, 1, 0.49)
-  const lcd = display(worlds)
+  const lcd = display()
   face(glass, new T.MeshBasicMaterial({ map: lcd.map }), 2.235, 1.51, 0.052, 0, 1, 0.508)
   label(glass, brand.toUpperCase(), 1.22, 0, 0.07, 0.497, '#fff8e8', 78)
   label(glass, 'JK—01', 0.86, -0.94, 0.07, 0.497, '#9d9fa3', 63)
@@ -352,8 +331,11 @@ export function buildConsole(scene, brand, worlds) {
   cyl(front, deep, 0.536, 0.018, -0.78, -0.85, 0.386)
   cyl(front, trim, 0.508, 0.026, -0.78, -0.85, 0.389)
   cyl(front, rubber, 0.478, 0.033, -0.78, -0.85, 0.395)
-  solid(buttons, dpad, 0.181, 0.034, key, -0.78, -0.85, 0.49)
-  cyl(buttons, rubber, 0.1, 0.008, -0.78, -0.85, 0.581)
+  const cross = new T.Group()
+  buttons.add(cross)
+  cross.position.set(-0.78, -0.85, 0.49)
+  solid(cross, dpad, 0.181, 0.034, key, 0, 0, 0)
+  cyl(cross, rubber, 0.1, 0.008, 0, 0, 0.091)
   for (let i = 0; i < 4; i++) {
     const ang = (i * Math.PI) / 2
     const mark = new T.Shape()
@@ -362,12 +344,12 @@ export function buildConsole(scene, brand, worlds) {
     mark.lineTo(0.052, -0.024)
     mark.closePath()
     mesh(
-      buttons,
+      cross,
       new T.ShapeGeometry(mark),
       rubber,
-      -0.78 - Math.sin(ang) * 0.317,
-      -0.85 + Math.cos(ang) * 0.317,
-      0.582,
+      -Math.sin(ang) * 0.317,
+      Math.cos(ang) * 0.317,
+      0.092,
     ).rotation.z = ang
   }
   const keys = []
@@ -413,7 +395,7 @@ export function buildConsole(scene, brand, worlds) {
   for (let i = 0; i < 3; i++)
     box(front, white, 0.029, 0.122, 0.01, 0.004, -1.154 + i * 0.061, -1.83, 0.381).rotation.z = -0.4
   parts.forEach(batch)
-  return { model, parts, keys, red, deep, update: lcd.update, advance: lcd.advance }
+  return { model, parts, keys, cross, red, deep, update: lcd.update }
 }
 
 export { box, mesh, plastic, texture, face, shell, label }
