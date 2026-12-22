@@ -12,7 +12,7 @@ El modelo vive en `src/console.js`. La cámara y la interacción se gestionan en
 
 ## Snake
 
-La pantalla de la portada cambia cada cuatro segundos. También puedes tocarla o pulsar A para avanzar y B para retroceder. Al final aparece Snake. Desde la cara inicial puedes llegar directamente con la flecha izquierda.
+La pantalla de la portada cambia cada cuatro segundos. También puedes tocarla o pulsar A para avanzar y B para retroceder. Snake se desbloquea únicamente en la portada con ↑ ↑ ↓ ↓ ← → ← → B A en la consola o el teclado. Una melodía confirma el código. Pulsa A para jugar. Si sales, tendrás que repetir la secuencia.
 
 - A o START inicia, pausa, reanuda o reinicia tras perder. Usa la cruceta de la consola o las flechas del teclado para girar.
 - SELECT o M activa y silencia los efectos, independientes de la música. B pausa y una segunda pulsación sale. Escape sale directamente.

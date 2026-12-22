@@ -1,6 +1,7 @@
-import { cartridge } from './snake'
-import { video } from './shared'
+import { cartridge } from './snake.js'
+import { video } from './shared.js'
 
+const code = ['up', 'up', 'down', 'down', 'left', 'right', 'left', 'right', 'b', 'a']
 const keys = {
   ArrowUp: 'up',
   ArrowDown: 'down',
@@ -15,7 +16,8 @@ const keys = {
 }
 export function handheld(data, control, wake) {
   const projects = data.projects.filter((p) => !p.hidden && p.media.length)
-  const end = projects.length + 1
+  let unlocked = false,
+    sequence = []
   const game = cartridge(wake)
   let index = 0,
     age = 0,
@@ -23,10 +25,10 @@ export function handheld(data, control, wake) {
     previous = '',
     focus = 0,
     button = ''
-  const picked = () => index === end
-  const playing = () => picked() && game.state !== 'title'
+  const playing = () => unlocked && game.state !== 'title'
   function change(dir) {
-    index = (index + dir + end + 1) % (end + 1)
+    const length = projects.length + 1
+    index = (index + dir + length) % length
     age = 0
     source = null
     const project = projects[index - 1]
@@ -50,19 +52,30 @@ export function handheld(data, control, wake) {
     wake()
   }
   function press(key) {
-    button = key
-    if (picked()) {
-      if (game.state === 'title' && (key === 'left' || key === 'right'))
-        change(key === 'left' ? -1 : 1)
-      else if (game.press(key)) change(1)
+    button = key === 'next' ? 'a' : key
+    control.tap()
+    if (unlocked) {
+      if (game.press(key)) {
+        unlocked = false
+        age = 0
+      }
       if (key === 'select') control.mute?.(game.muted)
+      return
+    }
+    // Keep the longest valid prefix, including repeated attempts starting with Up.
+    sequence.push(key)
+    while (sequence.length && !sequence.every((value, i) => code[i] === value)) sequence.shift()
+    if (sequence.length === code.length) {
+      sequence = []
+      unlocked = true
+      game.unlock()
     } else {
-      change(key === 'left' || key === 'b' ? -1 : 1)
+      if (!sequence.length && key !== 'down') change(key === 'left' || key === 'b' ? -1 : 1)
       window.dispatchEvent(new Event('console-press'))
     }
-    control.tap()
   }
   function pause() {
+    sequence = []
     game.pause()
   }
   window.addEventListener('blur', pause)
@@ -77,7 +90,11 @@ export function handheld(data, control, wake) {
     },
     key(e) {
       const key = keys[e.code]
-      if (!key || (!picked() && !['a', 'b', 'left', 'right'].includes(key))) return
+      if (!key || (!unlocked && ['start', 'exit', 'select'].includes(key))) {
+        if (!e.repeat) sequence = []
+        return
+      }
+      if (!unlocked && key === 'down' && !sequence.length) return
       if (key === 'start' && e.target.closest('button,a')) return
       e.preventDefault()
       if (!e.repeat) press(key)
@@ -91,12 +108,12 @@ export function handheld(data, control, wake) {
       else if (Math.hypot(x - 1.043, y + 0.687) < 0.39) press('a')
       else if (Math.abs(y + 1.635) < 0.23 && x > -0.74 && x < 0.31)
         press(x < -0.205 ? 'select' : 'start')
-      else if (!playing()) press('a')
+      else if (!playing()) press(unlocked ? 'a' : 'next')
     },
     update(dt, home, model, view, aspect) {
-      if (!home && game.state === 'run') pause()
-      else if (home && !control.paused && !picked() && (age += dt) > 4) change(1)
-      const status = home && picked() ? game.state : ''
+      if (!home && (sequence.length || game.state === 'run')) pause()
+      else if (home && !control.paused && !unlocked && (age += dt) > 4) change(1)
+      const status = home && unlocked ? game.state : ''
       if (status !== previous) {
         control.onGame?.(status)
         previous = status
@@ -112,7 +129,7 @@ export function handheld(data, control, wake) {
         model.scale.setScalar(model.scale.x + (size - model.scale.x) * focus)
         model.position.y += (-0.01 * view - model.position.y) * focus
       }
-      if (picked()) return game.slide(document.documentElement.lang === 'es')
+      if (unlocked) return game.slide(document.documentElement.lang === 'es')
       if (!source) return
       const w = source.naturalWidth || source.videoWidth,
         h = source.naturalHeight || source.videoHeight

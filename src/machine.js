@@ -262,7 +262,7 @@ export function mount(canvas, stage, data, control) {
     if (!control.paused) pressed = 0.34
     wake()
   }
-  control.press = (direction) => pad.press(direction === 1 ? 'a' : direction)
+  control.press = (direction) => pad.press(direction === 1 ? 'next' : direction)
   function keysDown(event) {
     if (
       scrollY > 40 ||

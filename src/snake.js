@@ -57,6 +57,44 @@ function speaker() {
       if (!window.AudioContext) return
       ctx ??= new AudioContext()
       if (ctx.state === 'suspended') ctx.resume().catch(() => {})
+      if (id === 'unlock') {
+        // Two voices on a shared audio clock, with a longer final chord.
+        const start = ctx.currentTime
+        const note = (type, hz, beat, length, volume) => {
+          const osc = ctx.createOscillator(),
+            gain = ctx.createGain()
+          const t = start + beat * 0.099,
+            end = t + length * 0.099
+          osc.type = type
+          osc.frequency.value = hz
+          gain.gain.setValueAtTime(0.0001, t)
+          gain.gain.linearRampToValueAtTime(volume, t + 0.006)
+          gain.gain.exponentialRampToValueAtTime(0.0001, end)
+          osc.connect(gain).connect(ctx.destination)
+          osc.start(t)
+          osc.stop(end)
+        }
+        for (const [beat, hz, len] of [
+          [0, 523, 1],
+          [1, 659, 1],
+          [2, 784, 2],
+          [4, 659, 1],
+          [5, 880, 1],
+          [6, 988, 1],
+          [7, 1175, 1],
+          [8, 1047, 5],
+        ])
+          note('square', hz, beat, len, 0.048)
+        for (const [beat, hz] of [
+          [0, 131],
+          [2, 196],
+          [4, 220],
+          [6, 247],
+          [8, 262],
+        ])
+          note('triangle', hz, beat, beat === 8 ? 5 : 2, 0.095)
+        return
+      }
       const len = id === 'turn' ? 0.03 : id === 'over' ? 0.13 : 0.074
       sounds[id].forEach((hz, i) => {
         const osc = ctx.createOscillator(),
@@ -203,6 +241,10 @@ export function cartridge(wake) {
     }
   }
   return {
+    unlock() {
+      sound('unlock')
+      render()
+    },
     get muted() {
       return muted
     },
