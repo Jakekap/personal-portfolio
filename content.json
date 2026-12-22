@@ -1,0 +1,353 @@
+{
+  "lang": "es",
+  "brand": "Jakekap",
+  "given": "Christian",
+  "family": "Andrade",
+  "role": {
+    "es": "Desarrollador frontend",
+    "en": "Frontend Developer"
+  },
+  "specialty": {
+    "es": "Artista 3D",
+    "en": "3D Artist"
+  },
+  "eyebrow": {
+    "es": "Portafolio",
+    "en": "Portfolio"
+  },
+  "cta": {
+    "es": "Ver proyectos",
+    "en": "Explore work"
+  },
+  "worlds": [
+    "/worlds/eclipse.webp",
+    "/worlds/threshold.webp",
+    "/worlds/aurora.webp"
+  ],
+  "portrait": "/media/aboutMe/chris.webp",
+  "bio": {
+    "es": "Soy ingeniero en Diseño de Entretenimiento Digital. Trabajo entre el código y el arte. Me interesa tanto cómo se siente navegar una interfaz como la luz que da vida a un escenario en 3D.",
+    "en": "I’m a Digital Entertainment Design engineer working across code and art. I care as much about how it feels to navigate an interface as I do about the light that brings a 3D scene to life."
+  },
+  "skills": "React, JavaScript, HTML, CSS, Git, SQL, Figma, Blender, Unity, Photoshop, Illustrator",
+  "languages": {
+    "es": "Español nativo · Inglés B2 · Italiano C1",
+    "en": "Spanish native · English B2 · Italian C1"
+  },
+  "timeline": [
+    {
+      "title": "Netux",
+      "detail": {
+        "es": "Desarrollador frontend con React",
+        "en": "React frontend developer"
+      },
+      "date": "2021"
+    },
+    {
+      "title": "Monster Truck Ninja",
+      "detail": {
+        "es": "Artista 3D · Personajes, entornos y animación",
+        "en": "3D artist · Characters, environments and animation"
+      },
+      "date": "2021"
+    },
+    {
+      "title": "Universidad Pontificia Bolivariana",
+      "detail": {
+        "es": "Ingeniería en Diseño de Entretenimiento Digital",
+        "en": "Digital Entertainment Design Engineering"
+      },
+      "date": "2018 – 2021"
+    }
+  ],
+  "email": "ce.andrade.p@gmail.com",
+  "cv": "https://drive.google.com/file/d/1IFUnwzpjmUN3W5HpwDi2sWW12ohKwlRp/view?usp=sharing",
+  "links": [
+    {
+      "name": "GitHub",
+      "url": "https://github.com/Jakekap"
+    },
+    {
+      "name": "LinkedIn",
+      "url": "https://www.linkedin.com/in/jakekap/"
+    },
+    {
+      "name": "Instagram",
+      "url": "https://www.instagram.com/christian_enr/"
+    }
+  ],
+  "contact": {
+    "es": "Hablemos",
+    "en": "Let’s talk"
+  },
+  "projects": [
+    {
+      "id": "dailyCare",
+      "title": "DailyCare",
+      "category": "web",
+      "year": "2024",
+      "description": {
+        "es": "Diseñada para equipos de tecnología, DailyCare reúne ejercicios y recursos sobre ansiedad y agotamiento laboral en una aplicación móvil.",
+        "en": "DailyCare brings exercises and resources on anxiety and burnout together in a mobile web app for tech teams."
+      },
+      "media": [
+        "/media/dailyCare/mockupDailyCare.webp",
+        "/media/dailyCare/welcome.webp",
+        "/media/dailyCare/login.webp",
+        "/media/dailyCare/explore.webp"
+      ],
+      "tools": "JavaScript, Sass, React, Redux, Firebase, HTML, Tailwind, Ant Design",
+      "demo": "https://daily-care-504df.web.app/sign-in",
+      "repo": "https://github.com/Jakekap/dailycare-project-frontend-6",
+      "hidden": false
+    },
+    {
+      "id": "machine",
+      "title": "Machine Rebirth",
+      "category": "3d",
+      "year": "2020",
+      "description": {
+        "es": "Dos estudios de modelado mecánico. Las articulaciones expuestas de Machine Rebirth contrastan con la carrocería curva de Gothic Doc Hutson.",
+        "en": "Two mechanical modeling studies. The exposed joints of Machine Rebirth contrast with the curved bodywork of Gothic Doc Hutson."
+      },
+      "media": [
+        "/media/3d/models_004.webp",
+        "/media/3d/models_003.webp"
+      ],
+      "tools": "",
+      "demo": "",
+      "repo": "",
+      "hidden": false
+    },
+    {
+      "id": "spaceTourism",
+      "title": "Space Tourism",
+      "category": "web",
+      "year": "2023",
+      "description": {
+        "es": "Una guía interactiva de viajes espaciales. Cada destino tiene su propia ficha con imágenes, distancias y tiempos de viaje.",
+        "en": "An interactive travel guide to space. Each destination has its own page with imagery, distances and travel times."
+      },
+      "media": [
+        "/media/spaceTourism/Home.webp",
+        "/media/spaceTourism/Crew.webp",
+        "/media/spaceTourism/DestinationA.webp",
+        "/media/spaceTourism/DestinationB.webp",
+        "/media/spaceTourism/Technology.webp",
+        "/media/spaceTourism/TechnologyN.webp"
+      ],
+      "tools": "JavaScript, Sass, React, HTML",
+      "demo": "https://space-tourism-makaia.vercel.app/",
+      "repo": "https://github.com/Jakekap/workshop-2",
+      "hidden": false
+    },
+    {
+      "id": "where",
+      "title": "Where Is My Mind",
+      "category": "games",
+      "year": "2020",
+      "description": {
+        "es": "Un juego de plataformas en el que un bosque luminoso da paso a cuevas, enemigos y un gran hongo.",
+        "en": "A platform game where a sunlit forest gives way to caves, enemies and a giant mushroom."
+      },
+      "media": [
+        "/media/videogames/whereismymind/whereismymind_001.webp",
+        "/media/videogames/whereismymind/whereismymind_002.webp",
+        "/media/videogames/whereismymind/whereismymind_003.webp",
+        "/media/videogames/whereismymind/whereismymind_004.webp",
+        "/media/videogames/whereismymind/whereismymind_005.webp",
+        "/media/videogames/whereismymind/whereismymind_006.webp",
+        "/media/videogames/whereismymind/whereismymind_007.webp",
+        "/media/videogames/whereismymind/whereismymind_008.webp",
+        "/media/videogames/whereismymind/whereismymind_009.webp",
+        "/media/videogames/whereismymind/whereismymind_010.webp",
+        "/media/videogames/whereismymind/whereismymind_011.webp",
+        "/media/videogames/whereismymind/whereismymind_012.webp",
+        "/media/videogames/whereismymind/whereismymind_013.webp"
+      ],
+      "tools": "",
+      "demo": "https://youtu.be/rTUz4ud2rHw",
+      "repo": "",
+      "hidden": false
+    },
+    {
+      "id": "findy",
+      "title": "Findy",
+      "category": "web",
+      "year": "2023",
+      "description": {
+        "es": "Una red social para encontrar personas con intereses en común. El recorrido va desde la creación del perfil hasta la primera conversación.",
+        "en": "A social network for meeting people with shared interests, from setting up a profile to starting a conversation."
+      },
+      "media": [
+        "/media/findy/Mockup.webp",
+        "/media/findy/Home.webp",
+        "/media/findy/Profile.webp",
+        "/media/findy/Comments.webp"
+      ],
+      "tools": "JavaScript, Sass, React, HTML",
+      "demo": "https://findy-makaia.vercel.app",
+      "repo": "https://github.com/Jakekap/findy-makaia",
+      "hidden": false
+    },
+    {
+      "id": "anubis",
+      "title": "Anubis Redemption",
+      "category": "pixel",
+      "year": "2019",
+      "description": {
+        "es": "Columnas, antorchas y figuras mitológicas forman un templo modular en pixel art.",
+        "en": "Columns, torches and mythological figures form a modular pixel art temple."
+      },
+      "media": [
+        "/media/pixelart/anubis/anubisImages_001.webp",
+        "/media/pixelart/anubis/anubisImages_002.webp",
+        "/media/pixelart/anubis/props_001.gif",
+        "/media/pixelart/anubis/props_002.gif",
+        "/media/pixelart/anubis/props_003.webp",
+        "/media/pixelart/anubis/props_004.gif",
+        "/media/pixelart/anubis/props_005.gif",
+        "/media/pixelart/anubis/tiles_001.webp",
+        "/media/pixelart/anubis/tiles_002.webp",
+        "/media/pixelart/anubis/tiles_003.gif",
+        "/media/pixelart/anubis/tiles_004.webp"
+      ],
+      "tools": "",
+      "demo": "",
+      "repo": "",
+      "hidden": false
+    },
+    {
+      "id": "flightApp",
+      "title": "Flight App",
+      "category": "web",
+      "year": "2023",
+      "description": {
+        "es": "Un flujo de reserva de vuelos que conecta la búsqueda y los filtros con el pago y la generación del billete.",
+        "en": "A flight booking flow that connects search and filtering with checkout and ticket generation."
+      },
+      "media": [
+        "/media/flightApp/Home.webp",
+        "/media/flightApp/Home2.webp",
+        "/media/flightApp/FlightListing.webp",
+        "/media/flightApp/FlightDetails.webp",
+        "/media/flightApp/FlightBooking.webp",
+        "/media/flightApp/FlightPayment.webp",
+        "/media/flightApp/FlightTickets.webp"
+      ],
+      "tools": "JavaScript, Sass, React, HTML, Material UI",
+      "demo": "https://flightapp-makaia.vercel.app/",
+      "repo": "",
+      "hidden": false
+    },
+    {
+      "id": "invacion",
+      "title": "La Invasión",
+      "category": "games",
+      "year": "2020",
+      "description": {
+        "es": "Un juego en primera persona con pasillos industriales, oleadas de enemigos y una cuenta atrás.",
+        "en": "A first-person game with industrial corridors, waves of enemies and a ticking clock."
+      },
+      "media": [
+        "/media/videogames/lainvacion/lainvacion_001.webp",
+        "/media/videogames/lainvacion/lainvacion_002.webp",
+        "/media/videogames/lainvacion/lainvacion_003.webp",
+        "/media/videogames/lainvacion/lainvacion_004.webp",
+        "/media/videogames/lainvacion/lainvacion_005.webp",
+        "/media/videogames/lainvacion/lainvacion_006.webp"
+      ],
+      "tools": "",
+      "demo": "https://youtu.be/rTUz4ud2rHw",
+      "repo": "",
+      "hidden": false
+    },
+    {
+      "id": "motion",
+      "title": "Mocap & Cartoon Cactus",
+      "category": "3d",
+      "year": "2020",
+      "description": {
+        "es": "Dos pruebas en movimiento para explorar la captura de movimiento y el diseño de personajes.",
+        "en": "Two moving studies exploring motion capture and character design."
+      },
+      "media": [
+        "/media/3d/models_001.mp4",
+        "/media/3d/models_002.mp4"
+      ],
+      "tools": "",
+      "demo": "",
+      "repo": "",
+      "hidden": false
+    },
+    {
+      "id": "bilbo",
+      "title": "Bilbo’s Plan",
+      "category": "pixel",
+      "year": "2019",
+      "description": {
+        "es": "Un mundo de plataformas construido pieza a pieza, desde las copas de los árboles hasta el interior de una casa.",
+        "en": "A platforming world assembled tile by tile, from the treetops to the interior of a house."
+      },
+      "media": [
+        "/media/pixelart/bilbo/bilboImages_001.gif",
+        "/media/pixelart/bilbo/bilboImages_002.webp",
+        "/media/pixelart/bilbo/bilboImages_003.webp",
+        "/media/pixelart/bilbo/props_001.gif",
+        "/media/pixelart/bilbo/props_002.gif",
+        "/media/pixelart/bilbo/props_003.webp",
+        "/media/pixelart/bilbo/props_004.webp",
+        "/media/pixelart/bilbo/props_005.webp",
+        "/media/pixelart/bilbo/props_006.gif",
+        "/media/pixelart/bilbo/tiles_001.gif",
+        "/media/pixelart/bilbo/tiles_002.webp",
+        "/media/pixelart/bilbo/tiles_003.webp",
+        "/media/pixelart/bilbo/tiles_004.webp",
+        "/media/pixelart/bilbo/tiles_005.webp"
+      ],
+      "tools": "",
+      "demo": "",
+      "repo": "",
+      "hidden": false
+    },
+    {
+      "id": "commissions",
+      "title": "Commissions",
+      "category": "illustration",
+      "year": "2019",
+      "description": {
+        "es": "Retratos por encargo, criaturas fantásticas y estudios de personajes.",
+        "en": "Commissioned portraits, fantasy creatures and character studies."
+      },
+      "media": [
+        "/media/illustrations/illustration_008.webp",
+        "/media/illustrations/illustration_003.webp",
+        "/media/illustrations/illustration_001.webp",
+        "/media/illustrations/illustration_002.webp",
+        "/media/illustrations/illustration_004.webp",
+        "/media/illustrations/illustration_005.webp",
+        "/media/illustrations/illustration_006.webp",
+        "/media/illustrations/illustration_007.webp"
+      ],
+      "tools": "",
+      "demo": "",
+      "repo": "",
+      "hidden": false
+    },
+    {
+      "id": "cena",
+      "title": "Última Cena",
+      "category": "motion",
+      "year": "2019",
+      "description": {
+        "es": "Cortometraje de animación. La pieza completa está disponible en YouTube.",
+        "en": "An animated short film. Watch the full piece on YouTube."
+      },
+      "media": [],
+      "tools": "",
+      "demo": "https://youtu.be/qKh645vAJjo",
+      "repo": "",
+      "hidden": false
+    }
+  ]
+}

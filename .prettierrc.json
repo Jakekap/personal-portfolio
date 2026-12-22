@@ -1,7 +1,7 @@
 {
-    "useTabs": false,
-    "printWidth": 70,
-    "singleQuote": true,
-    "jsxSingleQuote": true,
-    "semi": false
+  "useTabs": false,
+  "printWidth": 100,
+  "singleQuote": true,
+  "jsxSingleQuote": true,
+  "semi": false
 }

@@ -1,0 +1,363 @@
+.studio {
+  --stroke: #303639;
+  background: #0c0f11;
+  min-height: 100vh;
+  font-size: 15px;
+}
+.studio svg {
+  width: 18px;
+  height: 18px;
+}
+.studioBar,
+.actions,
+.btn,
+.icon,
+.studio aside button,
+.editorTitle,
+.locales,
+.order,
+.entry,
+.projectEdit,
+.row,
+.drop,
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.studioBar {
+  padding: 18px 4vw;
+  border-bottom: 1px solid var(--stroke);
+  position: sticky;
+  top: 0;
+  background: #0c0f11f5;
+  z-index: 3;
+}
+.studio .brand {
+  margin-right: 20px;
+}
+.state,
+.studio p,
+.studio small {
+  color: #a6afb4;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.actions {
+  margin-left: auto;
+}
+.btn,
+.icon,
+.locales button {
+  justify-content: center;
+  padding: 10px 15px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 520;
+  white-space: nowrap;
+}
+.btn {
+  border: 1px solid var(--stroke);
+}
+.icon {
+  padding: 9px;
+  color: #c6cbcd;
+}
+.studio button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+.studio button:enabled:hover {
+  background: #2d3437;
+  color: white;
+}
+.studio .primary,
+.studio .primary:enabled:hover {
+  color: #0c0f11;
+  background: #ff723e;
+  border-color: transparent;
+}
+.studio .primary:enabled:hover {
+  background: #ff986f;
+}
+.notice {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  background: #dbf6ed;
+  color: #152828;
+  padding: 10px 15px 10px 20px;
+  border-radius: 12px;
+  z-index: 4;
+  max-width: min(550px, 90vw);
+  overflow-wrap: anywhere;
+  box-shadow: 0 4px 24px #0005;
+}
+.notice.error {
+  background: #ffd9ca;
+  color: #291711;
+}
+.notice button {
+  color: inherit;
+}
+.editorLayout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 6vw;
+  max-width: 1170px;
+  margin: auto;
+  padding: 56px 28px 120px;
+}
+.studio aside {
+  position: sticky;
+  top: 120px;
+  align-self: start;
+}
+.studio aside button {
+  padding: 13px 18px;
+  gap: 14px;
+  width: 100%;
+  border-radius: 10px;
+  text-align: left;
+  margin: 3px 0;
+  color: #bac0c2;
+}
+.studio [aria-pressed='true'],
+.studio aside button[aria-pressed='true'] {
+  color: white;
+  background: #242a2d;
+}
+.studio aside [aria-pressed='true'] svg,
+.studio em {
+  color: #ff854f;
+}
+.studio aside p {
+  padding: 24px 14px;
+  border-top: 1px solid var(--stroke);
+  margin-top: 28px;
+}
+.studio fieldset {
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  margin: 0;
+}
+.editorTitle {
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.studio h1 {
+  font-size: 44px;
+  line-height: 1.1;
+  margin: 0;
+}
+.locales {
+  background: #151a1c;
+  gap: 0;
+  border: 1px solid var(--stroke);
+  padding: 3px;
+  border-radius: 12px;
+}
+.studio h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 550;
+  letter-spacing: -0.04em;
+}
+.block {
+  display: grid;
+  gap: 18px;
+  padding: 26px;
+  background: #14181a;
+  border: 1px solid var(--stroke);
+  border-radius: 16px;
+  margin-top: 22px;
+}
+.pair,
+.thumbs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  min-width: 0;
+}
+.studio label {
+  display: block;
+  font-size: 14px;
+  color: #d4dadc;
+  min-width: 0;
+}
+.studio input,
+.studio textarea,
+.studio select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 8px;
+  border: 1px solid #343d42;
+  border-radius: 8px;
+  padding: 12px;
+  font: inherit;
+  font-size: 15px;
+  background: #0e1113;
+  color: white;
+}
+.studio textarea {
+  resize: vertical;
+  min-height: 132px;
+  line-height: 1.55;
+}
+.studio :is(input, select, textarea):focus {
+  outline: 1px solid #f86d3a;
+}
+.studio em {
+  font: 500 11px Plex;
+}
+.thumbs {
+  grid-template-columns: repeat(auto-fill, minmax(142px, 1fr));
+  gap: 12px;
+}
+.thumbnail {
+  background: #090b0d;
+  object-fit: cover;
+  width: 100%;
+  aspect-ratio: 1.6;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+}
+.tile .order {
+  justify-content: center;
+}
+.studio .drop {
+  display: flex;
+  justify-content: center;
+  position: relative;
+  border: 1px dashed #677377;
+  border-radius: 10px;
+  color: white;
+  padding: 22px;
+  background: #1a2022;
+}
+.studio .drop:focus-within {
+  outline: 2px solid var(--accent);
+}
+.studio .drop input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+}
+.studio small {
+  display: block;
+  font-size: 13px;
+}
+.row input {
+  margin: 0;
+}
+.add {
+  margin: 24px 0;
+}
+.order {
+  gap: 0;
+  justify-content: flex-end;
+}
+.entry {
+  border-top: 1px solid var(--stroke);
+  padding: 10px 0;
+  gap: 2px;
+}
+.projectEdit {
+  text-align: left;
+  flex: 1;
+  border-radius: 9px;
+  gap: 18px;
+  padding: 6px;
+  overflow-wrap: anywhere;
+}
+.projectEdit .thumbnail {
+  width: 104px;
+}
+.sub {
+  display: grid;
+  gap: 10px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--stroke);
+}
+@media (max-width: 930px) {
+  .state {
+    display: none;
+  }
+  .studioBar {
+    flex-wrap: wrap;
+  }
+  .editorLayout {
+    display: block;
+    max-width: 780px;
+    padding-top: 18px;
+  }
+  .studio aside {
+    position: static;
+    display: flex;
+    gap: 5px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
+  .studio aside p {
+    display: none;
+  }
+  .studio aside button {
+    width: auto;
+    padding: 10px;
+  }
+}
+@media (max-width: 700px) {
+  .studioBar .brand,
+  .btn svg,
+  .studio aside svg {
+    display: none;
+  }
+  .actions {
+    margin: auto;
+    gap: 4px;
+  }
+  .studioBar {
+    padding: 14px 4px;
+  }
+  .btn,
+  .studio aside button {
+    padding: 10px 7px;
+    font-size: 12px;
+  }
+  .editorLayout {
+    padding-inline: 12px;
+  }
+  .pair {
+    grid-template-columns: 1fr;
+  }
+  .block {
+    padding: 16px;
+    gap: 12px;
+  }
+  .studio h1 {
+    font-size: 34px;
+  }
+  .projectEdit .thumbnail {
+    width: 50px;
+  }
+  .projectEdit {
+    gap: 8px;
+    font-size: 13px;
+  }
+  .icon {
+    padding: 6px;
+  }
+  .thumbs {
+    grid-template-columns: 1fr 1fr;
+  }
+  .studio input,
+  .studio textarea,
+  .studio select {
+    font-size: 16px;
+  }
+}
