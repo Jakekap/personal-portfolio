@@ -1,4 +1,3 @@
-import { startConsole } from './startConsole'
 import { pathFor } from './seo.js'
 import { useState, useRef, useLayoutEffect, useEffect } from 'react'
 import { ArrowUpRight, ArrowDown, Menu, X, Rotate3D } from 'lucide-react'
@@ -102,17 +101,41 @@ export default function Hero({
     state.current.mute = mute
   }, [])
 
-  useEffect(
-    () =>
-      startConsole(
-        canvas.current,
-        host.current.querySelector('.poster'),
-        data,
-        state.current,
-        fail,
-      ),
-    [data],
-  )
+  useEffect(() => {
+    let gone = false,
+      cleanup
+    const stage = host.current.querySelector('.poster')
+    const fallback = () => {
+      if (!gone) {
+        gone = true
+        cleanup?.()
+        cleanup = null
+        fail(true)
+      }
+    }
+    const el = canvas.current
+    if (!window.WebGL2RenderingContext) {
+      fallback()
+      return
+    }
+    el.addEventListener('webglcontextlost', fallback)
+    import('./machine')
+      .then(async ({ mount }) => {
+        if (gone) return
+        const dispose = await mount(el, stage, data, state.current)
+        if (gone || !el.isConnected) dispose()
+        else cleanup = dispose
+      })
+      .catch((err) => {
+        console.warn('WebGL:', err)
+        fallback()
+      })
+    return () => {
+      gone = true
+      cleanup?.()
+      el.removeEventListener('webglcontextlost', fallback)
+    }
+  }, [data])
   useLayoutEffect(() => {
     const control = state.current
     control.paused = paused
@@ -201,27 +224,6 @@ export default function Hero({
         </div>
         <div className='floor' />
 
-        {!failed && (
-          <div className='introScene' aria-hidden='true'>
-            <div className='introShell'>
-              <img
-                width='1560'
-                height='1560'
-                src='/worlds/console.webp'
-                fetchPriority='high'
-                alt=''
-              />
-              <canvas className='introLCD' width='640' height='432' />
-            </div>
-            <i />
-            <i />
-            <i />
-            <i />
-            <i />
-            <i />
-            <i />
-          </div>
-        )}
         {failed && (
           <>
             <img
