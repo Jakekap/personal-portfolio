@@ -12,6 +12,7 @@ for (const src of new Set([
   '/jk.svg',
   '/worlds/console.webp',
   '/worlds/parts.webp',
+  '/worlds/orbit.webp',
   ...files(data).filter(localFile),
 ])) {
   await mkdir(dirname('dist' + src), { recursive: true })

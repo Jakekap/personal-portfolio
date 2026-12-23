@@ -1,3 +1,4 @@
+import { displayPainter } from './display.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -24,7 +25,7 @@ function mesh(parent, geo, material, x = 0, y = 0, z = 0) {
   return obj
 }
 function box(parent, mat, w, h, d, r, x, y, z) {
-  return mesh(parent, new RoundedBoxGeometry(w, h, d, 3, r), mat, x, y, z)
+  return mesh(parent, new RoundedBoxGeometry(w, h, d, r < 0.02 ? 1 : 2, r), mat, x, y, z)
 }
 function cyl(parent, mat, r, h, x, y, z) {
   const g = new T.CylinderGeometry(r, r, h, 48)
@@ -58,8 +59,67 @@ function solid(parent, shape, depth, bevel, mat, x, y, z) {
   g.dispose()
   return mesh(parent, geo, mat, x, y, z)
 }
-function shell(parent, mat, w, h, d, r, b, x, y, z) {
-  return solid(parent, rect(w - 2 * b, h - 2 * b, r - b), d, b, mat, x, y, z)
+function shell(parent, mat, w, h, d, r, b, x, y, z, printMaterial) {
+  // Rounded rectangular rings with analytic normals, avoiding path tessellation
+  // and a second vertex matching pass for every bevel.
+  const arc = r > 0.1 ? 14 : 6
+  const steps = b > 0.03 ? 6 : 3
+  const count = 4 * (arc + 1)
+  const pos = [],
+    normal = [],
+    uv = [],
+    indices = []
+  const point = (px, py, pz, nx, ny, nz) => {
+    pos.push(px, py, pz)
+    normal.push(nx, ny, nz)
+    uv.push(px, py)
+  }
+  for (let ring = 0; ring <= 2 * steps + 1; ring++) {
+    const front = ring > steps
+    const a = ((ring - steps - Number(front)) * Math.PI) / (2 * steps)
+    const side = Math.cos(a),
+      radius = r - b + b * side
+    const depth = (front ? 1 : -1) * (d / 2 - b) + b * Math.sin(a)
+    for (let corner = 0; corner < 4; corner++) {
+      const cx = (corner === 0 || corner === 3 ? 1 : -1) * (w / 2 - r)
+      const cy = (corner < 2 ? 1 : -1) * (h / 2 - r)
+      for (let i = 0; i <= arc; i++) {
+        const angle = ((corner + i / arc) * Math.PI) / 2
+        const dx = Math.cos(angle),
+          dy = Math.sin(angle)
+        point(cx + radius * dx, cy + radius * dy, depth, side * dx, side * dy, Math.sin(a))
+      }
+    }
+    if (!ring) continue
+    const base = (ring - 1) * count
+    for (let i = 0; i < count; i++) {
+      const u = base + i,
+        v = base + ((i + 1) % count)
+      indices.push(u, v, u + count, v, v + count, u + count)
+    }
+  }
+  const top = (2 * steps + 1) * count,
+    center = top + count
+  point(0, 0, -d / 2, 0, 0, -1)
+  point(0, 0, d / 2, 0, 0, 1)
+  for (let i = 0; i < count; i++) indices.push(center, (i + 1) % count, i)
+  const frontStart = indices.length
+  for (let i = 0; i < count; i++) indices.push(center + 1, top + i, top + ((i + 1) % count))
+  const g = new T.BufferGeometry()
+  if (printMaterial) {
+    // Print directly on the front triangles. No second surface competes for depth.
+    for (let i = top; i <= center + 1; i++) {
+      uv[2 * i] = 0.5 + pos[3 * i] / (w - 2 * b)
+      uv[2 * i + 1] = 0.5 + pos[3 * i + 1] / (h - 2 * b)
+    }
+    g.addGroup(0, frontStart, 0)
+    g.addGroup(frontStart, indices.length - frontStart, 1)
+  }
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
+  g.setAttribute('normal', new T.Float32BufferAttribute(normal, 3))
+  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+  g.setIndex(indices)
+  return mesh(parent, g, printMaterial ? [mat, printMaterial] : mat, x, y, z)
 }
 function face(parent, mat, w, h, r, x, y, z) {
   const g = new T.ShapeGeometry(rect(w, h, r), 12)
@@ -81,53 +141,9 @@ function label(parent, value, width, x, y, z, color = '#271913', size = 54) {
 function display() {
   const map = texture(640, 432, () => {})
   const c = map.image.getContext('2d')
-  let last = ''
-  function update(t, mx, my, press, slide) {
-    const blink = t % 4.9 < 0.15 && t > 1
-    const happy = press > 0
-    const px = Math.round(mx * 27),
-      py = Math.round(-my * 18 + Math.sin(t * 2) * 3)
-    const key = slide ? slide.key : [blink, happy, px, py, Math.floor(t * 2) % 4].join()
-    if (last === key) return
-    last = key
-    c.fillStyle = '#0b0d11'
-    c.fillRect(0, 0, 640, 432)
-    const lit = '#fff6d9'
-    function pixels(x, y, pattern, s, color) {
-      c.fillStyle = color
-      for (const [j, row] of pattern.entries())
-        for (let i = 0; i < row.length; i++)
-          if (row[i] === '1') c.fillRect(x + i * s, y + j * s, s, s)
-    }
-    if (slide) {
-      slide.paint(c, pixels)
-    } else {
-      c.save()
-      c.translate(px, py)
-      c.shadowColor = '#ffd788a0'
-      c.shadowBlur = 15
-      const eye = blink
-        ? ['1111']
-        : happy
-          ? ['0110', '1001']
-          : ['0110', '1111', '1111', '1111', '1111', '1111', '0110']
-      for (const x of [181, 395]) pixels(x, blink ? 204 : happy ? 182 : 134, eye, 16, lit)
-      pixels(248, 265, ['100000001', '010000010', '001111100'], 16, lit)
-      c.shadowColor = '#ff4000'
-      c.shadowBlur = 18
-      for (const x of [132, 441]) pixels(x, 253, ['11011011', '11011011'], 8, '#ff5d30')
-      c.restore()
-    }
-    const shade = c.createLinearGradient(0, 0, 310, 460)
-    shade.addColorStop(0, '#ffffff20')
-    shade.addColorStop(0.54, '#ccdcee08')
-    shade.addColorStop(0.55, '#0000')
-    shade.addColorStop(1, '#0001')
-    c.fillStyle = shade
-    c.fillRect(0, 0, 640, 432)
-    c.fillStyle = '#0002'
-    for (let y = 0; y < 432; y += 4) c.fillRect(0, y, 640, 1.25)
-    map.needsUpdate = true
+  const paint = displayPainter(c)
+  function update(...args) {
+    if (paint(...args)) map.needsUpdate = true
   }
   update(0, 0, 0, 0)
   return { map, update }
@@ -167,7 +183,7 @@ function circuit() {
 export function batch(group) {
   const batches = new Map()
   for (const m of group.children) {
-    if (!m.isMesh || m.material.transparent) continue
+    if (!m.isMesh || Array.isArray(m.material) || m.material.transparent) continue
     const same = batches.get(m.material) ?? []
     same.push(m)
     batches.set(m.material, same)
@@ -189,11 +205,7 @@ export function batch(group) {
     mesh(group, geom, mat)
   }
 }
-// Yield between groups of parts so input and paint can run during assembly.
-export function yieldToBrowser() {
-  return globalThis.scheduler?.yield?.() ?? new Promise((resolve) => setTimeout(resolve, 0))
-}
-export async function buildConsole(scene, brand) {
+export function buildConsole(scene, brand) {
   const model = new T.Group()
   scene.add(model)
   const parts = Array.from({ length: 5 }, () => {
@@ -214,7 +226,7 @@ export async function buildConsole(scene, brand) {
     const raw = c.createImageData(512, 512)
     for (let i = 0; i < raw.data.length; i += 4) {
       const n = Math.random() * 255
-      raw.data[i] = raw.data[i + 1] = raw.data[i + 2] = Math.round(n)
+      raw.data[i] = raw.data[i + 1] = raw.data[i + 2] = n
       raw.data[i + 3] = 255
     }
     c.putImageData(raw, 0, 0)
@@ -237,17 +249,14 @@ export async function buildConsole(scene, brand) {
   function ao(parent, x, y, z, w, h = w) {
     mesh(parent, new T.PlaneGeometry(w, h), shade, x, y, z)
   }
-  await yieldToBrowser()
   // Mould line, curved back, cartridge door, regulatory print, recessed fasteners.
   shell(back, deep, 2.92, 4.38, 0.365, 0.275, 0.124, 0, 0, -0.198)
   shell(back, trim, 2.89, 4.35, 0.05, 0.26, 0.015, 0, 0, -0.004)
-  await yieldToBrowser()
   shell(back, trim, 2.3, 1.52, 0.034, 0.15, 0.01, 0, -1, -0.382)
   shell(back, red, 2.26, 1.48, 0.047, 0.13, 0.02, 0, -1, -0.389)
   box(back, rubber, 0.41, 0.12, 0.028, 0.01, 0, -0.34, -0.42)
   for (let i = 0; i < 4; i++) box(back, deep, 0.62, 0.035, 0.03, 0.01, 0, -1.38 + i * 0.08, -0.41)
   shell(back, rubber, 2.02, 1.02, 0.04, 0.1, 0.01, 0, 0.89, -0.384)
-  await yieldToBrowser()
   for (const [str, y, size] of [
     [brand.toUpperCase(), 1.1, 92],
     ['DIGITAL ENTERTAINMENT', 0.84, 39],
@@ -262,7 +271,6 @@ export async function buildConsole(scene, brand) {
       for (const a of [0, Math.PI / 2])
         box(back, black, 0.07, 0.014, 0.008, 0.002, x, y, -0.394).rotation.z = a + 0.5
     }
-  await yieldToBrowser()
   const pcb = plastic(0x124434)
   shell(board, pcb, 2.75, 4.18, 0.07, 0.21, 0.02, 0, 0, 0.026)
   const boardMat = new T.MeshStandardMaterial({ map: circuit(), roughness: 0.52 })
@@ -288,9 +296,7 @@ export async function buildConsole(scene, brand) {
   }
   for (const x of [-1.12, 1.12])
     for (const y of [-1.83, 1.83]) cyl(board, metal, 0.085, 0.09, x, y, 0.051)
-  await yieldToBrowser()
   shell(front, red, 2.94, 4.4, 0.36, 0.28, 0.09, 0, 0, 0.199)
-  await yieldToBrowser()
   // Knurled thumbwheel, edge switches, audio jack and vents.
   box(front, trim, 0.046, 0.82, 0.18, 0.023, 1.458, 0.94, 0.197)
   box(front, black, 0.1, 0.68, 0.144, 0.042, 1.485, 0.94, 0.197)
@@ -306,11 +312,9 @@ export async function buildConsole(scene, brand) {
     [0.078, 0.054, black],
   ])
     cyl(back, m, r, h, 0.92, 2.18, -0.157).rotation.x = Math.PI / 2
-  await yieldToBrowser()
   // LCD stack with printed bezel, LED and a canvas-driven pixel expression.
   shell(front, deep, 2.66, 2.17, 0.033, 0.17, 0.014, 0, 0.92, 0.379)
   shell(glass, rubber, 2.615, 2.123, 0.104, 0.158, 0.041, 0, 0.94, 0.424)
-  await yieldToBrowser()
   shell(glass, black, 2.57, 2.077, 0.047, 0.15, 0.02, 0, 0.94, 0.467)
   shell(glass, key, 2.29, 1.577, 0.032, 0.08, 0.014, 0, 1, 0.49)
   const lcd = display()
@@ -320,7 +324,6 @@ export async function buildConsole(scene, brand) {
   cyl(glass, new T.MeshBasicMaterial({ color: 0xb4ff66 }), 0.025, 0.012, 1.062, 0.079, 0.493)
   for (let i = 0; i < 3; i++)
     box(glass, metal, 0.028, 0.079, 0.009, 0.003, 0.76 + 0.065 * i, 0.075, 0.494).rotation.z = -0.4
-  await yieldToBrowser()
   // A floating rubber membrane, precision bevelled D-pad and two concave keys.
   const dpad = new T.Shape(),
     a = 0.118,
@@ -366,7 +369,6 @@ export async function buildConsole(scene, brand) {
       0.092,
     ).rotation.z = ang
   }
-  await yieldToBrowser()
   const keys = []
   for (const [x, y, letter] of [
     [0.505, -0.975, 'B'],
@@ -394,34 +396,22 @@ export async function buildConsole(scene, brand) {
     label(cap, letter, 1.155, 0, 0, 0.092, '#ffffff', 102)
     keys.push(cap)
   }
-  await yieldToBrowser()
   for (const x of [-0.424, 0.015]) {
     ao(front, x, -1.7, 0.382, 0.61, 0.236)
     shell(front, trim, 0.363, 0.114, 0.032, 0.056, 0.012, x, -1.638, 0.39)
     shell(buttons, key, 0.322, 0.089, 0.091, 0.044, 0.024, x, -1.635, 0.441)
     label(front, x < 0 ? 'SELECT' : 'START', 0.8, x, -1.793, 0.387, '#4a190a', 59)
   }
-  await yieldToBrowser()
-  // All six speaker slots have identical bevels. Batch still applies each transform.
-  for (const [mat, w, h, d, r, z, dx, dy] of [
-    [deep, 0.069, 0.49, 0.016, 0.032, 0.38, 0, 0],
-    [trim, 0.047, 0.458, 0.017, 0.022, 0.384, 0.004, 0.012],
-  ]) {
-    const first = shell(front, mat, w, h, d, r, 0.006, 0.603 + dx, -1.799 + dy, z)
-    first.rotation.z = 0.32
-    for (let i = 1; i < 6; i++) {
-      const slot = first.clone()
-      slot.position.x += i * 0.115
-      slot.position.y += i * 0.043
-      front.add(slot)
-    }
+  for (let i = 0; i < 6; i++) {
+    const x = 0.603 + i * 0.115,
+      y = -1.799 + i * 0.043
+    shell(front, deep, 0.069, 0.49, 0.016, 0.032, 0.006, x, y, 0.38).rotation.z = 0.32
+    shell(front, trim, 0.047, 0.458, 0.017, 0.022, 0.006, x + 0.004, y + 0.012, 0.384).rotation.z =
+      0.32
   }
   for (let i = 0; i < 3; i++)
     box(front, white, 0.029, 0.122, 0.01, 0.004, -1.154 + i * 0.061, -1.83, 0.381).rotation.z = -0.4
-  for (const part of parts) {
-    await yieldToBrowser()
-    batch(part)
-  }
+  parts.forEach(batch)
   return { model, parts, keys, cross, red, deep, update: lcd.update }
 }
 
