@@ -185,9 +185,9 @@ export function Invacion() {
 export function Anubis() {
   const { es } = useScene()
   const t = (a, b) => (es ? a : b)
-  const k = useProgress()
+  const track = useProgress()
   return (
-    <div className='anu' style={{ '--k': k }}>
+    <div className='anu' ref={track}>
       <div className='anuDog' aria-hidden='true'>
         <Pic n='props_002' plain eager width={128} height={96} />
       </div>

@@ -1,5 +1,6 @@
 import { cartridge } from './snake.js'
 import { video } from './shared.js'
+import { lcdCover } from './device.js'
 
 const code = ['up', 'up', 'down', 'down', 'left', 'right', 'left', 'right', 'b', 'a']
 const keys = {
@@ -141,12 +142,14 @@ export function handheld(data, control, wake) {
       if (!ready) return lastCover
       const key = 'cover' + index
       if (lastCover?.key === key) return lastCover
-      const image = source
+      const image = source.naturalWidth ? lcdCover(source, wake) : source
+      if (!image) return lastCover
       const k = Math.max(640 / w, 432 / h)
       lastCover = {
         key,
         paint(c) {
-          c.drawImage(image, (640 - w * k) / 2, (432 - h * k) / 2, w * k, h * k)
+          if (image !== source && image.width === 640) c.drawImage(image, 0, 0)
+          else c.drawImage(image, (640 - w * k) / 2, (432 - h * k) / 2, w * k, h * k)
         },
       }
       return lastCover

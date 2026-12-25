@@ -4,6 +4,7 @@ import { useState, useRef, useLayoutEffect, useEffect } from 'react'
 import { ArrowUpRight, ArrowDown, Menu, X, Rotate3D } from 'lucide-react'
 import { AtmosphereControls } from './Atmosphere'
 import { translated, categories } from './shared'
+import { lite } from './device'
 
 const partByCategory = { web: 1, '3d': 0, games: 4, pixel: 3, illustration: 2, motion: 3 }
 
@@ -163,8 +164,11 @@ export default function Hero({
         .to('.fadeToWork', { opacity: 1, duration: 0.18 }, 0.82)
         .fromTo(
           wrapper.nextElementSibling,
-          { clipPath: 'inset(100svh 0px 0px)' },
-          { clipPath: 'inset(0svh 0px 0px)', duration: 0.125, ease: 'power2.out' },
+          // Clipping a section this tall repaints it whole. Fading it does not.
+          lite() ? { autoAlpha: 0 } : { clipPath: 'inset(100svh 0px 0px)' },
+          lite()
+            ? { autoAlpha: 1, duration: 0.11 }
+            : { clipPath: 'inset(0svh 0px 0px)', duration: 0.125, ease: 'power2.out' },
           0.875,
         )
       if (failed) {
@@ -189,6 +193,8 @@ export default function Hero({
       className={'hero' + (failed ? ' fallback' : '') + (paused ? ' paused' : '')}
     >
       <canvas ref={canvas} className='machine' aria-hidden='true' />
+      <i className='beat' aria-hidden='true' />
+      <i className='beat' aria-hidden='true' />
       <div className={'poster' + (playing ? ' gaming' : '')}>
         <div className='wordmark'>
           <Heading aria-label={inProject ? undefined : data.brand}>

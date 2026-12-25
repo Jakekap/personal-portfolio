@@ -205,7 +205,8 @@ export function batch(group) {
     mesh(group, geom, mat)
   }
 }
-export function buildConsole(scene, brand) {
+// A generator: the caller decides how much to assemble before yielding to the browser.
+export function* buildConsole(scene, brand) {
   const model = new T.Group()
   scene.add(model)
   const parts = Array.from({ length: 5 }, () => {
@@ -235,6 +236,7 @@ export function buildConsole(scene, brand) {
   grain.repeat.set(1.5, 1.5)
   red.bumpMap = grain
   red.bumpScale = 0.0016
+  yield
   const shade = ink(
     texture(256, 256, (c, w, h) => {
       const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2)
@@ -249,6 +251,7 @@ export function buildConsole(scene, brand) {
   function ao(parent, x, y, z, w, h = w) {
     mesh(parent, new T.PlaneGeometry(w, h), shade, x, y, z)
   }
+  yield
   // Mould line, curved back, cartridge door, regulatory print, recessed fasteners.
   shell(back, deep, 2.92, 4.38, 0.365, 0.275, 0.124, 0, 0, -0.198)
   shell(back, trim, 2.89, 4.35, 0.05, 0.26, 0.015, 0, 0, -0.004)
@@ -256,6 +259,7 @@ export function buildConsole(scene, brand) {
   shell(back, red, 2.26, 1.48, 0.047, 0.13, 0.02, 0, -1, -0.389)
   box(back, rubber, 0.41, 0.12, 0.028, 0.01, 0, -0.34, -0.42)
   for (let i = 0; i < 4; i++) box(back, deep, 0.62, 0.035, 0.03, 0.01, 0, -1.38 + i * 0.08, -0.41)
+  yield
   shell(back, rubber, 2.02, 1.02, 0.04, 0.1, 0.01, 0, 0.89, -0.384)
   for (const [str, y, size] of [
     [brand.toUpperCase(), 1.1, 92],
@@ -264,6 +268,7 @@ export function buildConsole(scene, brand) {
   ]) {
     label(back, str, 2.36, 0, y, -0.409, '#faf2dd', size).rotation.y = Math.PI
   }
+  yield
   for (const x of [-1.2, 1.2])
     for (const y of [-1.9, 0, 1.9]) {
       cyl(back, trim, 0.083, 0.012, x, y, -0.381)
@@ -271,10 +276,12 @@ export function buildConsole(scene, brand) {
       for (const a of [0, Math.PI / 2])
         box(back, black, 0.07, 0.014, 0.008, 0.002, x, y, -0.394).rotation.z = a + 0.5
     }
+  yield
   const pcb = plastic(0x124434)
   shell(board, pcb, 2.75, 4.18, 0.07, 0.21, 0.02, 0, 0, 0.026)
   const boardMat = new T.MeshStandardMaterial({ map: circuit(), roughness: 0.52 })
   face(board, boardMat, 2.72, 4.13, 0.19, 0, 0, 0.065)
+  yield
   for (const [x, y, w] of [
     [-0.45, 0.76, 0.79],
     [0.64, 1, 0.44],
@@ -282,6 +289,7 @@ export function buildConsole(scene, brand) {
     [-0.62, -1.32, 0.58],
   ]) {
     box(board, rubber, w, w, 0.095, 0.025, x, y, 0.107)
+    yield
     label(board, 'JK-ASIC', w * 1.35, x, y, 0.158, '#e2e2d3', 72)
     for (let i = 0; i < 9; i++)
       for (const s of [-1, 1])
@@ -296,6 +304,7 @@ export function buildConsole(scene, brand) {
   }
   for (const x of [-1.12, 1.12])
     for (const y of [-1.83, 1.83]) cyl(board, metal, 0.085, 0.09, x, y, 0.051)
+  yield
   shell(front, red, 2.94, 4.4, 0.36, 0.28, 0.09, 0, 0, 0.199)
   // Knurled thumbwheel, edge switches, audio jack and vents.
   box(front, trim, 0.046, 0.82, 0.18, 0.023, 1.458, 0.94, 0.197)
@@ -312,18 +321,22 @@ export function buildConsole(scene, brand) {
     [0.078, 0.054, black],
   ])
     cyl(back, m, r, h, 0.92, 2.18, -0.157).rotation.x = Math.PI / 2
+  yield
   // LCD stack with printed bezel, LED and a canvas-driven pixel expression.
   shell(front, deep, 2.66, 2.17, 0.033, 0.17, 0.014, 0, 0.92, 0.379)
   shell(glass, rubber, 2.615, 2.123, 0.104, 0.158, 0.041, 0, 0.94, 0.424)
   shell(glass, black, 2.57, 2.077, 0.047, 0.15, 0.02, 0, 0.94, 0.467)
   shell(glass, key, 2.29, 1.577, 0.032, 0.08, 0.014, 0, 1, 0.49)
+  yield
   const lcd = display()
   face(glass, new T.MeshBasicMaterial({ map: lcd.map }), 2.235, 1.51, 0.052, 0, 1, 0.508)
   label(glass, brand.toUpperCase(), 1.22, 0, 0.07, 0.497, '#fff8e8', 78)
+  yield
   label(glass, 'JK—01', 0.86, -0.94, 0.07, 0.497, '#9d9fa3', 63)
   cyl(glass, new T.MeshBasicMaterial({ color: 0xb4ff66 }), 0.025, 0.012, 1.062, 0.079, 0.493)
   for (let i = 0; i < 3; i++)
     box(glass, metal, 0.028, 0.079, 0.009, 0.003, 0.76 + 0.065 * i, 0.075, 0.494).rotation.z = -0.4
+  yield
   // A floating rubber membrane, precision bevelled D-pad and two concave keys.
   const dpad = new T.Shape(),
     a = 0.118,
@@ -351,6 +364,7 @@ export function buildConsole(scene, brand) {
   const cross = new T.Group()
   buttons.add(cross)
   cross.position.set(-0.78, -0.85, 0.49)
+  yield
   solid(cross, dpad, 0.181, 0.034, key, 0, 0, 0)
   cyl(cross, rubber, 0.1, 0.008, 0, 0, 0.091)
   for (let i = 0; i < 4; i++) {
@@ -369,6 +383,7 @@ export function buildConsole(scene, brand) {
       0.092,
     ).rotation.z = ang
   }
+  yield
   const keys = []
   for (const [x, y, letter] of [
     [0.505, -0.975, 'B'],
@@ -395,13 +410,16 @@ export function buildConsole(scene, brand) {
     mesh(cap, new T.LatheGeometry(profile, 56).rotateX(Math.PI / 2), key)
     label(cap, letter, 1.155, 0, 0, 0.092, '#ffffff', 102)
     keys.push(cap)
+    yield
   }
+  yield
   for (const x of [-0.424, 0.015]) {
     ao(front, x, -1.7, 0.382, 0.61, 0.236)
     shell(front, trim, 0.363, 0.114, 0.032, 0.056, 0.012, x, -1.638, 0.39)
     shell(buttons, key, 0.322, 0.089, 0.091, 0.044, 0.024, x, -1.635, 0.441)
     label(front, x < 0 ? 'SELECT' : 'START', 0.8, x, -1.793, 0.387, '#4a190a', 59)
   }
+  yield
   for (let i = 0; i < 6; i++) {
     const x = 0.603 + i * 0.115,
       y = -1.799 + i * 0.043
@@ -411,7 +429,10 @@ export function buildConsole(scene, brand) {
   }
   for (let i = 0; i < 3; i++)
     box(front, white, 0.029, 0.122, 0.01, 0.004, -1.154 + i * 0.061, -1.83, 0.381).rotation.z = -0.4
-  parts.forEach(batch)
+  for (const part of parts) {
+    yield
+    batch(part)
+  }
   return { model, parts, keys, cross, red, deep, update: lcd.update }
 }
 

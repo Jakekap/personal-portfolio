@@ -1,5 +1,5 @@
 import { pathFor, routeFor, updateHead } from './seo.js'
-import { useEffect, useMemo, useState, useRef, useLayoutEffect } from 'react'
+import { memo, useEffect, useMemo, useState, useRef, useLayoutEffect } from 'react'
 import {
   ArrowUpRight,
   ArrowRight,
@@ -418,6 +418,43 @@ function Project({
     </dialog>
   )
 }
+// Only the two cards that change re-render when the console loads another project.
+const Card = memo(function Card({ p, i, es, href, loaded, act }) {
+  return (
+    <a
+      href={href}
+      onPointerMove={tilt}
+      onPointerLeave={untilt}
+      className='project'
+      data-loaded={loaded}
+      onPointerEnter={(event) => {
+        if (event.pointerType !== 'touch') act.current.select(i)
+      }}
+      onFocus={() => act.current.select(i)}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+        e.preventDefault()
+        act.current.open(p)
+      }}
+      style={{ '--order': i }}
+    >
+      <span className='cover'>
+        <Visual src={p.media[0]} title={p.title} />
+        <i className='peek' aria-hidden='true'>
+          <ArrowUpRight />
+        </i>
+      </span>
+      <span className='projectName'>
+        <small className='mono'>{String(i + 1).padStart(2, '0')}</small>
+        {p.title}
+      </span>
+      <span className='info mono'>
+        {categories[p.category][es ? 0 : 1]} <span>/</span> {p.year}
+      </span>
+      <ArrowUpRight />
+    </a>
+  )
+})
 function Work({ engine, data, projects, es, category, setCategory, open, paused, controller }) {
   const [list, view] = useState(false)
   useMotion(category, list, paused, engine)
@@ -427,6 +464,13 @@ function Work({ engine, data, projects, es, category, setCategory, open, paused,
     stops = useRef([])
   const [current, select] = useState(0)
   const index = Math.min(current, items.length - 1)
+  const act = useRef({})
+  act.current = {
+    open,
+    select: (i) => {
+      if (!controller.current.locked) select(i)
+    },
+  }
   const active = items[index]
   useLayoutEffect(() => {
     controller.current.load = (p) => {
@@ -436,10 +480,23 @@ function Work({ engine, data, projects, es, category, setCategory, open, paused,
   })
   useLayoutEffect(() => {
     const root = gallery.current
+    let seen = 0,
+      stamp = 0,
+      timer
     function follow() {
       if (controller.current.locked) return
       const { top, bottom } = root.getBoundingClientRect()
+      const now = performance.now()
+      const speed = Math.abs(top - seen) / Math.max(1, now - stamp)
+      seen = top
+      stamp = now
+      clearTimeout(timer)
       if (top > innerHeight || bottom < 0) return
+      // During a hard flick wait for the card where the reader lands.
+      if (speed > 2.2) {
+        timer = setTimeout(follow, 90)
+        return
+      }
       const nearest = stops.current.reduce(
         (best, y, i, all) => (Math.abs(top + y) < Math.abs(top + all[best]) ? i : best),
         0,
@@ -470,8 +527,9 @@ function Work({ engine, data, projects, es, category, setCategory, open, paused,
     const observer = new ResizeObserver(measure)
     observer.observe(root)
     observer.observe(root.querySelector('.station'))
-    window.addEventListener('scroll', follow)
+    window.addEventListener('scroll', follow, { passive: true })
     return () => {
+      clearTimeout(timer)
       observer.disconnect()
       window.removeEventListener('scroll', follow)
     }
@@ -594,39 +652,15 @@ function Work({ engine, data, projects, es, category, setCategory, open, paused,
         </div>
         <div className={list ? 'rows' : 'grid'} key={category + list}>
           {items.map((p, i) => (
-            <a
-              href={pathFor(data, es ? 'es' : 'en', p)}
+            <Card
               key={p.id}
-              onPointerMove={tilt}
-              onPointerLeave={untilt}
-              className='project'
-              data-loaded={index === i}
-              onPointerEnter={(event) => {
-                if (!controller.current.locked && event.pointerType !== 'touch') select(i)
-              }}
-              onFocus={() => !controller.current.locked && select(i)}
-              onClick={(e) => {
-                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-                e.preventDefault()
-                open(p)
-              }}
-              style={{ '--order': i }}
-            >
-              <span className='cover'>
-                <Visual src={p.media[0]} title={p.title} />
-                <i className='peek' aria-hidden='true'>
-                  <ArrowUpRight />
-                </i>
-              </span>
-              <span className='projectName'>
-                <small className='mono'>{String(i + 1).padStart(2, '0')}</small>
-                {p.title}
-              </span>
-              <span className='info mono'>
-                {categories[p.category][es ? 0 : 1]} <span>/</span> {p.year}
-              </span>
-              <ArrowUpRight />
-            </a>
+              p={p}
+              i={i}
+              es={es}
+              href={pathFor(data, es ? 'es' : 'en', p)}
+              loaded={index === i}
+              act={act}
+            />
           ))}
         </div>
       </div>

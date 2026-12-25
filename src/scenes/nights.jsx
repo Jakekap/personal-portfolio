@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Loop, Pic, useScene } from './kit'
+import { lite } from '../device'
 
 // Eight animated specimens per sheet, four across.
 const species = [
@@ -174,7 +175,7 @@ function Star({ lit, wishes, paused }) {
   useEffect(() => {
     const el = canvas.current
     const c = el.getContext('2d')
-    const count = 900
+    const count = lite() ? 480 : 900
     let w, h, frame
     const dots = Array.from({ length: count }, (_, i) => {
       const ray = i % 8
@@ -227,7 +228,7 @@ function Star({ lit, wishes, paused }) {
     function resize() {
       w = el.clientWidth
       h = el.clientHeight
-      const d = Math.min(devicePixelRatio, 1.5)
+      const d = lite() ? 1 : Math.min(devicePixelRatio, 1.5)
       el.width = w * d
       el.height = h * d
       c.setTransform(d, 0, 0, d, 0, 0)

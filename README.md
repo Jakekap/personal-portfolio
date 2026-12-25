@@ -19,6 +19,14 @@ Las escenas están en `src/scenes` y se cargan solo al abrir un proyecto. `scene
 - Los personajes de Evolución giran con hojas de 24 ángulos ya renderizados. Los modelos originales de Teolote no se publican.
 - `aliases`, en `content.json`, mantiene los enlaces antiguos de un proyecto unificado. `/projects/motion/` lleva a `/projects/machine/`.
 
+## Rendimiento en móvil
+
+`src/device.js` decide con `lite()` si es una pantalla táctil o pequeña. En ese caso:
+
+- La consola se arma por partes unos segundos después de cargar, antes del primer deslizamiento. En escritorio espera a la primera interacción.
+- Dibuja a 60 cuadros mientras algo se mueve y a unos 30 en reposo. Si el equipo no alcanza, baja la resolución de la consola.
+- Las tarjetas se desplazan sin animaciones atadas al scroll. La portada tiene dos paradas y cada sección tiene una (`scroll-snap-stop`), así un deslizamiento fuerte no se salta capítulos. La pausa y el movimiento reducido las quitan.
+
 ## Snake
 
 La pantalla de la portada cambia cada cuatro segundos. También puedes tocarla o pulsar A para avanzar y B para retroceder. Snake se desbloquea únicamente en la portada con ↑ ↑ ↓ ↓ ← → ← → B A en la consola o el teclado. Una melodía confirma el código. Pulsa A para jugar. Si sales, tendrás que repetir la secuencia.

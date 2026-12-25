@@ -1,5 +1,7 @@
 import { handheld } from './handheld'
 import { displayPainter } from './display'
+import { lite } from './device'
+import { loadScenes } from './sceneLoader'
 
 // The pre-rendered shell and WebGL use the same LCD, controls and carousel state.
 export function startConsole(el, stage, data, control, fail) {
@@ -43,13 +45,16 @@ export function startConsole(el, stage, data, control, fail) {
     if (loading || events.signal.aborted) return
     loading = true
     import('./machine')
-      .then(({ mount }) => {
+      .then(async ({ mount }) => {
         if (events.signal.aborted) return
+        const ready = await mount(el, stage, data, control, pad, pending, events.signal)
+        if (events.signal.aborted) return ready()
         clearInterval(timer)
-        cleanup = mount(el, stage, data, control, pad, pending)
+        cleanup = ready
         if (down) control.resumeDrag(down)
       })
       .catch((error) => {
+        if (events.signal.aborted) return
         console.warn('WebGL:', error)
         fallback()
       })
@@ -123,5 +128,17 @@ export function startConsole(el, stage, data, control, fail) {
   timer = setInterval(draw, 100)
   draw()
   if (scrollY > 0 || location.hash || control.locked) activate()
+  else if (lite()) {
+    // Have everything assembled before the first swipe instead of during it.
+    const warm = () => {
+      const timer = setTimeout(() => {
+        activate()
+        loadScenes().catch(() => {})
+      }, 1600)
+      events.signal.addEventListener('abort', () => clearTimeout(timer))
+    }
+    if (document.readyState === 'complete') warm()
+    else window.addEventListener('load', warm, { ...options, once: true })
+  }
   return dispose
 }

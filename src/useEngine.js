@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { lite } from './device'
 
 export function useEngine() {
   const [engine, setEngine] = useState(null)
@@ -17,6 +18,11 @@ export function useEngine() {
       window.addEventListener(event, load, { passive: true, signal: events.signal })
     }
     if (scrollY || location.hash) load()
+    else if (lite()) {
+      const warm = () => setTimeout(() => active && load(), 900)
+      if (document.readyState === 'complete') warm()
+      else window.addEventListener('load', warm, { once: true, signal: events.signal })
+    }
     return () => {
       active = false
       events.abort()

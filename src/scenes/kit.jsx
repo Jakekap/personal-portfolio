@@ -95,18 +95,27 @@ export function Loop({ n, label, className = '', style, wide }) {
     </button>
   )
 }
-// Scroll progress of the project dialog, 0 to 1.
+// Writes the scroll progress of the dialog, 0 to 1, into --k without rendering again.
 export function useProgress() {
   const { root } = useScene()
-  const [k, set] = useState(0)
+  const target = useRef()
   useEffect(() => {
     const el = root.current
     if (!el) return
-    const read = () => set(el.scrollTop / Math.max(1, el.scrollHeight - el.clientHeight))
+    let frame = 0
+    const write = () => {
+      frame = 0
+      const k = el.scrollTop / Math.max(1, el.scrollHeight - el.clientHeight)
+      target.current?.style.setProperty('--k', k.toFixed(4))
+    }
+    const read = () => (frame ||= requestAnimationFrame(write))
     el.addEventListener('scroll', read, { passive: true })
-    return () => el.removeEventListener('scroll', read)
+    return () => {
+      cancelAnimationFrame(frame)
+      el.removeEventListener('scroll', read)
+    }
   }, [root])
-  return k
+  return target
 }
 export function Out({ href, children, className = '' }) {
   return (

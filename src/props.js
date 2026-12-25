@@ -55,11 +55,11 @@ export function cartridge(model) {
 }
 
 // A conical sequence of illuminated rings with an independent stream of sparks.
-export function tunnel(scene) {
+export function tunnel(scene, light) {
   const group = new T.Group()
   scene.add(group)
   const points = []
-  for (let j = 0; j < 30; j++) {
+  for (let j = 0; j < 30; j += light ? 2 : 1) {
     const z = -j * 0.16
     for (let i = 0; i < 144; i++) {
       const angle = (tau * i) / 144
@@ -85,7 +85,7 @@ export function tunnel(scene) {
   group.add(new T.LineSegments(lines, mat))
   const spark = new T.BufferGeometry()
   const v = []
-  for (let i = 0; i < 310; i++) {
+  for (let i = 0; i < (light ? 120 : 310); i++) {
     const r = 2 + ((i * 71) % 110) * 0.015
     v.push(Math.sin(i * 6.13) * r, Math.cos(i * 6.13) * r, Math.cos(i * 4.7) * 1.1)
   }
@@ -269,8 +269,8 @@ export function post(scene) {
 }
 
 // Instanced bits lift off the console and fan out while it crosses between sections.
-export function bits(parent) {
-  const count = 108
+export function bits(parent, light) {
+  const count = light ? 48 : 108
   const geometry = new T.BoxGeometry(1, 1, 1)
   const pieces = new T.InstancedMesh(geometry, plastic(0xfff7ea, 0.33, 0.2), count)
   pieces.frustumCulled = false

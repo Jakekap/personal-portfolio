@@ -2057,3 +2057,53 @@ footer .base {
 .paused .introScene * {
   animation: none;
 }
+
+/* Two stops in the intro: the console closed and the console opened up. */
+.beat {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 100svh;
+  pointer-events: none;
+}
+.beat + .beat {
+  top: 90svh;
+}
+.floor,
+.wordmark {
+  will-change: transform, opacity;
+}
+@media (pointer: coarse), (max-width: 760px) {
+  /* A hard swipe lands on the next chapter instead of flying past it.
+     Inside a chapter, scrolling stays free. */
+  html:not(.still) {
+    scroll-snap-type: y mandatory;
+  }
+  .hero:not(.paused) .beat,
+  #work,
+  #about,
+  #contact {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .poster:after {
+    mask-image: none;
+    opacity: 0.5;
+  }
+  .floor,
+  .slot:after {
+    filter: none;
+  }
+  .machine {
+    contain: strict;
+    will-change: transform;
+  }
+  .cover {
+    transform: none;
+    transition: none;
+  }
+  .scrollButton i svg {
+    animation-iteration-count: 4;
+  }
+}

@@ -1,4 +1,5 @@
 import { useLayoutEffect } from 'react'
+import { lite } from './device'
 
 export function tilt(e) {
   if (e.pointerType === 'touch' || document.documentElement.classList.contains('still')) return
@@ -18,7 +19,8 @@ export function untilt(e) {
 }
 export function useMotion(category, list, paused, engine) {
   useLayoutEffect(() => {
-    if (paused || !engine) return
+    // On touch screens the cards scroll natively, with nothing tied to each frame.
+    if (paused || !engine || lite()) return
     const { gsap, ScrollTrigger } = engine
     let ctx
     const observer = new IntersectionObserver(

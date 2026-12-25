@@ -253,7 +253,7 @@ export function Findy() {
 export function FlightApp() {
   const { es } = useScene()
   const t = (a, b) => (es ? a : b)
-  const k = useProgress()
+  const track = useProgress()
   const steps = [
     [
       'Home',
@@ -305,7 +305,7 @@ export function FlightApp() {
     ],
   ]
   return (
-    <div className='fly' style={{ '--k': k }}>
+    <div className='fly' ref={track}>
       <div className='flyRoute' aria-hidden='true'>
         <b>HOU</b>
         <span>

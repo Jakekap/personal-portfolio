@@ -2,6 +2,7 @@ import { journey } from './journey'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { buildConsole, batch } from './console'
+import { inSlices, lite } from './device'
 
 const clamp = (x, l = 0, h = 1) => Math.max(l, Math.min(h, x))
 function ease(x, start, end) {
@@ -162,24 +163,42 @@ function particles(scene) {
   return uniforms
 }
 
-export function mount(canvas, stage, data, control, pad, pending) {
+export async function mount(canvas, stage, data, control, pad, pending, signal) {
+  const light = lite()
   const renderer = new T.WebGLRenderer({
     canvas,
     alpha: true,
     antialias: true,
     powerPreference: 'high-performance',
   })
+  // Reading shader logs forces the driver to finish compiling on the main thread.
+  renderer.debug.checkShaderErrors = !!import.meta.env?.DEV
   renderer.setClearColor(0, 0)
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(29, 1, 0.05, 100)
-  const reflections = lighting(renderer, scene)
-  const machine = buildConsole(scene, data.brand)
-
-  const { model, parts, keys } = machine
-  // Build the accessories only when the visitor leaves the intro.
-  let position
-  const accents = satellites(scene),
+  let reflections, machine, position, accents, dust
+  function* assemble() {
+    reflections = lighting(renderer, scene)
+    yield
+    machine = yield* buildConsole(scene, data.brand)
+    if (light) machine.red.bumpMap = null
+    yield
+    accents = satellites(scene)
+    yield
     dust = particles(scene)
+    // Touch devices prepare the accessories now. Elsewhere they wait until
+    // the visitor leaves the intro.
+    if (light) position = yield* journey(scene, machine, control, data)
+  }
+  try {
+    await inSlices(assemble(), signal)
+    await renderer.compileAsync(scene, cam)
+    signal?.throwIfAborted()
+  } catch (error) {
+    release3d()
+    throw error
+  }
+  const { model, parts, keys } = machine
   const shadow = stage.querySelector('.floor')
   const target = new T.Vector2(),
     cursor = new T.Vector2()
@@ -193,7 +212,10 @@ export function mount(canvas, stage, data, control, pad, pending) {
     pressed = 0,
     elapsed = 0,
     last = 0,
-    frame = 0
+    frame = 0,
+    active = 0,
+    slow = 0,
+    quality = 1
   let W, H, dpr, mobile, modelScale
   let hovered = -1
   stage.onpointerover = (e) => {
@@ -211,7 +233,7 @@ export function mount(canvas, stage, data, control, pad, pending) {
     W = stage.clientWidth
     H = stage.clientHeight
     mobile = W / H < 0.85
-    dpr = Math.min(devicePixelRatio, 1.75, Math.sqrt(2600000 / (W * H)))
+    dpr = Math.min(devicePixelRatio, light ? 1.5 : 1.75, Math.sqrt(2600000 / (W * H))) * quality
     renderer.setPixelRatio(dpr)
     renderer.setSize(W, H, false)
     cam.aspect = W / H
@@ -292,7 +314,24 @@ export function mount(canvas, stage, data, control, pad, pending) {
   function draw(time) {
     frame = 0
     if (document.hidden) return
-    const dt = Math.min((time - last) / 1000, 0.06) || 0.016
+    const gap = time - last
+    if (light) {
+      if (control.scrolledAt > active) active = control.scrolledAt
+      if (down || pressed || (control.fly > 0 && control.fly < 1)) active = time
+      // 60 fps is enough while something moves, 30 for the idle float.
+      if (gap < (time - active < 600 ? 13 : 30)) {
+        wake()
+        return
+      }
+      // Trade sharpness for smoothness on phones that cannot keep up.
+      slow = time - active < 300 && gap < 200 ? slow * 0.92 + gap * 0.08 : 0
+      if (slow > 25 && quality > 0.65) {
+        quality -= 0.17
+        slow = 0
+        resize()
+      }
+    }
+    const dt = Math.min(gap / 1000, 0.06) || 0.016
     last = time
     const paused = control.paused
     if (paused) {
@@ -358,8 +397,12 @@ export function mount(canvas, stage, data, control, pad, pending) {
     machine.cross.rotation.x = pad.button === 'up' ? -tilt : pad.button === 'down' ? tilt : 0
     machine.cross.rotation.y = pad.button === 'left' ? -tilt : pad.button === 'right' ? tilt : 0
     const cover = pad.update(dt, scrollY < 40 && !control.locked, model, view, cam.aspect)
-    if (!position && (p > 0.08 || scrollY > 80 || control.locked))
-      position = journey(scene, machine, control, data)
+    if (!position && (p > 0.08 || scrollY > 80 || control.locked)) {
+      const steps = journey(scene, machine, control, data)
+      let step
+      while (!(step = steps.next()).done);
+      position = step.value
+    }
     const screen = position?.(cam, t, dt, p, W, H, view, mx, my)
     machine.update(t, mx, my, pressed, screen || cover)
     pressed = Math.max(0, pressed - dt)
@@ -395,7 +438,9 @@ export function mount(canvas, stage, data, control, pad, pending) {
   function wake() {
     if (!frame && !document.hidden) frame = requestAnimationFrame(draw)
   }
-  const ro = new ResizeObserver(resize)
+  const ro = new ResizeObserver(() => {
+    if (stage.clientWidth !== W || stage.clientHeight !== H) resize()
+  })
   control.wake = wake
   window.addEventListener('pointermove', move)
 
@@ -404,7 +449,11 @@ export function mount(canvas, stage, data, control, pad, pending) {
   stage.addEventListener('pointercancel', release)
   document.addEventListener('visibilitychange', wake)
 
-  window.addEventListener('scroll', wake)
+  function scrolled() {
+    control.scrolledAt = performance.now()
+    wake()
+  }
+  window.addEventListener('scroll', scrolled, { passive: true })
   document.addEventListener('load', wake, true)
   ro.observe(stage)
   resize()
@@ -413,7 +462,7 @@ export function mount(canvas, stage, data, control, pad, pending) {
     stage.onpointerover = stage.onpointerout = null
     cancelAnimationFrame(frame)
 
-    window.removeEventListener('scroll', wake)
+    window.removeEventListener('scroll', scrolled)
     document.removeEventListener('load', wake, true)
     ro.disconnect()
 
@@ -422,6 +471,9 @@ export function mount(canvas, stage, data, control, pad, pending) {
     stage.removeEventListener('pointerdown', start)
     stage.removeEventListener('pointerup', release)
     stage.removeEventListener('pointercancel', release)
+    release3d()
+  }
+  function release3d() {
     const cleanup = new Set()
     scene.traverse((obj) => {
       if (obj.isInstancedMesh) cleanup.add(obj)
@@ -435,7 +487,7 @@ export function mount(canvas, stage, data, control, pad, pending) {
       }
     })
     cleanup.forEach((item) => item.dispose())
-    reflections.dispose()
+    reflections?.dispose()
     renderer.dispose()
   }
 }

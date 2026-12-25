@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { bits, cartridge, identity, post, tunnel } from './props'
 import { video } from './shared'
+import { lcdCover, lite } from './device'
 
 const { lerp, smoothstep: ease, damp } = T.MathUtils
 const shellOrange = new T.Color(0xff460c),
@@ -8,30 +9,36 @@ const shellOrange = new T.Color(0xff460c),
 const shellIvory = new T.Color(0xfff9e7),
   rimIvory = new T.Color(0xb3ada3)
 
-function projectSlide(p, num, pulse) {
+function projectSlide(p, num, pulse, wake, light) {
   const src = p.media[0]
   const visual = src && document.querySelector('.project[data-loaded=true] .cover :is(img,video)')
   const movie = src && video(src)
   const width = movie ? visual?.videoWidth : visual?.naturalWidth
   const height = movie ? visual?.videoHeight : visual?.naturalHeight
-  const ready =
+  let ready =
     width &&
     height &&
     (!movie || visual.readyState >= 2) &&
     new URL(src, location.href).origin === location.origin
-  const scan = Math.floor(pulse * 12)
+  const source = ready && !movie ? lcdCover(visual, wake) : visual
+  if (!source) ready = false
+  // Every scan step uploads the screen again, so touch devices skip the sweep.
+  const scan = light ? 0 : Math.floor(pulse * 12)
   return {
     key: ['work', p.id, num, !!ready, scan].join(),
     paint(c) {
       if (ready) {
-        const scale = Math.max(640 / width, 432 / height)
-        c.drawImage(
-          visual,
-          (640 - width * scale) / 2,
-          (432 - height * scale) / 2,
-          width * scale,
-          height * scale,
-        )
+        if (source !== visual) c.drawImage(source, 0, 0, 640, 432)
+        else {
+          const scale = Math.max(640 / width, 432 / height)
+          c.drawImage(
+            visual,
+            (640 - width * scale) / 2,
+            (432 - height * scale) / 2,
+            width * scale,
+            height * scale,
+          )
+        }
       } else {
         c.fillStyle = '#f74b16'
         c.font = 'bold 208px monospace'
@@ -121,7 +128,8 @@ function mailSlide(sent, t) {
 
 // Use the same projection and WebGL context throughout. The slots are real DOM
 // controls so keyboard focus, scroll, language and responsive layout agree.
-export function journey(scene, machine, control, data) {
+export function* journey(scene, machine, control, data) {
+  const light = lite()
   const gallery = document.querySelector('#work')
   const about = document.querySelector('#about')
   const contact = document.querySelector('#contact')
@@ -129,11 +137,17 @@ export function journey(scene, machine, control, data) {
   const { model, red, deep } = machine
   const root = new T.Group()
   scene.add(root)
-  const cart = cartridge(model),
-    spiral = tunnel(root),
-    badge = identity(root, data),
-    fly = post(root),
-    sparks = bits(root)
+  const cart = cartridge(model)
+  yield
+  const spiral = tunnel(root, light)
+  yield
+  const badge = identity(root, data)
+  yield
+  const fly = post(root),
+    sparks = bits(root, light)
+  yield
+  let small = false
+  let measured = 0
   let item,
     changed = -1,
     focus = 0,
@@ -152,7 +166,11 @@ export function journey(scene, machine, control, data) {
       if (paused) cam.setViewOffset(W, H, 0, H - start.top, W, H)
       return
     }
-    const small = getComputedStyle(gallery).display === 'block'
+    // The breakpoint only changes with the window, not with every frame.
+    if (measured !== W * 1e4 + H) {
+      measured = W * 1e4 + H
+      small = getComputedStyle(gallery).display === 'block'
+    }
     const top = about.getBoundingClientRect().top
     const end = contact.getBoundingClientRect().top
     const progress = (pos) =>
@@ -244,6 +262,7 @@ export function journey(scene, machine, control, data) {
     sparks(t, bio, crossing, boost)
     if (mail > 0.5) return mailSlide(control.copied, t)
     if (profile > 0.5) return playerSlide(control.skill, t)
-    if (project && dock > 0.42) return projectSlide(project, control.number, pulse)
+    if (project && dock > 0.42)
+      return projectSlide(project, control.number, pulse, control.wake, light)
   }
 }
