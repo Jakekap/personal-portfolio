@@ -1,5 +1,5 @@
 import { pathFor, routeFor, updateHead } from './seo.js'
-import { useEffect, useState, useRef, useLayoutEffect } from 'react'
+import { useEffect, useMemo, useState, useRef, useLayoutEffect } from 'react'
 import {
   ArrowUpRight,
   ArrowRight,
@@ -21,6 +21,8 @@ import { Backdrop, themeFor } from './Worlds'
 import { useEngine } from './useEngine'
 import './project.css'
 import { useMotion, tilt, untilt } from './Motion'
+import { loadScenes, sceneFor } from './sceneLoader'
+import { Foot, SceneContext, finder } from './scenes/kit'
 
 function Link({ href, children, className }) {
   return (
@@ -78,8 +80,85 @@ function Visual({ src, title, full = false }) {
     />
   )
 }
-function Project({ engine, email, home, p, es, next, close, controller, paused, leaving, finish }) {
+// Every project with its own scene shares this frame: the camera flight, closing and enlarging.
+function Scene({ view: View, p, es, paused, email, home, next, nextTitle, close, zoom, root }) {
+  const kit = useMemo(() => {
+    const used = new Set()
+    return { p, es, paused, used, m: finder(p, used), zoom, root }
+  }, [p, es, paused])
+  return (
+    <SceneContext.Provider value={kit}>
+      <button
+        className='sceneClose'
+        data-close
+        onClick={close}
+        aria-label={es ? 'Cerrar proyecto' : 'Close project'}
+      >
+        <X />
+      </button>
+      <View />
+      <Foot email={email} home={home} next={next} nextTitle={nextTitle} />
+    </SceneContext.Provider>
+  )
+}
+function Lightbox({ p, src, es, show }) {
+  const i = p.media.indexOf(src)
+  const step = (dir) => show(p.media[(i + dir + p.media.length) % p.media.length])
+  return (
+    <div className='lightbox' role='group' aria-label={es ? 'Imagen ampliada' : 'Enlarged image'}>
+      <Visual src={src} title={p.title} full key={src} />
+      <button autoFocus onClick={() => show('')} aria-label={es ? 'Cerrar imagen' : 'Close image'}>
+        <X />
+      </button>
+      {p.media.length > 1 && (
+        <>
+          <button onClick={() => step(-1)} aria-label={es ? 'Anterior' : 'Previous'}>
+            <ArrowLeft />
+          </button>
+          <button onClick={() => step(1)} aria-label={es ? 'Siguiente' : 'Next'}>
+            <ArrowRight />
+          </button>
+        </>
+      )}
+    </div>
+  )
+}
+function Project({
+  engine,
+  email,
+  home,
+  p,
+  es,
+  next,
+  nextTitle,
+  close,
+  controller,
+  paused,
+  leaving,
+  finish,
+}) {
   const modal = useRef()
+  const [view, setView] = useState(() => sceneFor(p.id))
+  const [shown, setShown] = useState('')
+  const opener = useRef(null)
+  function show(src) {
+    if (src && !shown) opener.current = document.activeElement
+    setShown(src)
+    if (!src) requestAnimationFrame(() => opener.current?.focus({ preventScroll: true }))
+  }
+  useEffect(() => {
+    if (view !== undefined) return
+    let active = true
+    loadScenes()
+      .then(() => active && setView(() => sceneFor(p.id)))
+      .catch((error) => {
+        console.warn('Project scene', error)
+        if (active) setView(null)
+      })
+    return () => {
+      active = false
+    }
+  }, [view, p.id])
   const [index, select] = useState(0),
     [large, zoom] = useState(false)
   const len = p.media.length
@@ -101,13 +180,13 @@ function Project({ engine, email, home, p, es, next, close, controller, paused, 
       if (leaving) finish()
       else {
         el.classList.add('arrived')
-        el.querySelector('.dialogHead button').focus({ preventScroll: true })
+        el.querySelector('[data-close]')?.focus({ preventScroll: true })
       }
       return
     }
     const { gsap } = engine
     el.inert = true
-    if (leaving) el.querySelector('.stage video')?.pause()
+    if (leaving) el.querySelectorAll('video').forEach((movie) => movie.pause())
     const backdrop = document.querySelector('main')
     const update = () => {
       const alpha = gsap.utils.clamp(0, 1, (rig.fly - 0.9) / 0.1)
@@ -127,7 +206,7 @@ function Project({ engine, email, home, p, es, next, close, controller, paused, 
         if (leaving) finish()
         else {
           el.inert = false
-          el.querySelector('.dialogHead button').focus({ preventScroll: true })
+          el.querySelector('[data-close]')?.focus({ preventScroll: true })
         }
       },
     })
@@ -143,6 +222,43 @@ function Project({ engine, email, home, p, es, next, close, controller, paused, 
       behavior: 'instant',
     })
   }, [index, large])
+  if (view !== null)
+    return (
+      <dialog
+        className={'scene s-' + p.id}
+        ref={modal}
+        aria-label={p.title}
+        onCancel={(e) => {
+          e.preventDefault()
+          if (shown) show('')
+          else close()
+        }}
+        onKeyDown={(e) => {
+          if (!shown || p.media.length < 2 || e.target.tagName === 'VIDEO') return
+          const dir = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
+          if (dir) show(p.media[(p.media.indexOf(shown) + dir + p.media.length) % p.media.length])
+        }}
+      >
+        {view ? (
+          <Scene
+            view={view}
+            root={modal}
+            {...{ p, es, paused, email, home, next, nextTitle, close }}
+            zoom={show}
+          />
+        ) : (
+          <button
+            className='sceneClose'
+            data-close
+            onClick={close}
+            aria-label={es ? 'Cerrar proyecto' : 'Close project'}
+          >
+            <X />
+          </button>
+        )}
+        {shown && <Lightbox p={p} src={shown} es={es} show={show} />}
+      </dialog>
+    )
   return (
     <dialog
       style={{ '--tone': tone }}
@@ -170,7 +286,12 @@ function Project({ engine, email, home, p, es, next, close, controller, paused, 
           <span className='mono'>
             {categories[p.category][es ? 0 : 1]} / {p.year}
           </span>
-          <button className='circle' onClick={close} aria-label={es ? 'Cerrar' : 'Close'}>
+          <button
+            className='circle'
+            data-close
+            onClick={close}
+            aria-label={es ? 'Cerrar' : 'Close'}
+          >
             <X />
           </button>
         </div>
@@ -701,7 +822,9 @@ export default function App({ data, preview = false, path = '/' }) {
     function route(event) {
       const hash = location.hash
       const current = routeFor(data, location.pathname)
-      const legacy = hash.startsWith('#/project/') && projects.find((p) => p.id === hash.slice(10))
+      const legacy =
+        hash.startsWith('#/project/') &&
+        projects.find((p) => [p.id, ...(p.aliases || [])].includes(hash.slice(10)))
       const project = (legacy || current.project)?.id || ''
       if (legacy) history.replaceState(null, '', pathFor(data, current.lang, legacy))
       language(current.lang)
@@ -717,6 +840,7 @@ export default function App({ data, preview = false, path = '/' }) {
     return () => window.removeEventListener('popstate', route)
   }, [])
   function open(p, replace = false) {
+    loadScenes().catch(() => {})
     controller.current.tap?.()
     choose(p.id)
     if (!preview)
@@ -736,6 +860,10 @@ export default function App({ data, preview = false, path = '/' }) {
     }
   }
   const filtered = projects.filter((p) => !category || p.category === category)
+  const following =
+    selected && filtered.length > 1
+      ? filtered[(filtered.indexOf(selected) + 1) % filtered.length]
+      : null
   return (
     <>
       <Header
@@ -789,11 +917,8 @@ export default function App({ data, preview = false, path = '/' }) {
           p={selected}
           es={es}
           close={close}
-          next={
-            filtered.length > 1
-              ? () => open(filtered[(filtered.indexOf(selected) + 1) % filtered.length], true)
-              : null
-          }
+          next={following ? () => open(following, true) : null}
+          nextTitle={following?.title}
         />
       )}
     </>

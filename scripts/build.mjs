@@ -19,10 +19,33 @@ for (const src of new Set([
   await copyFile('public' + src, 'dist' + src)
 }
 await writeFile('dist/.nojekyll', '')
+await copyFile('src/scenes/gaegu-license.txt', 'dist/assets/gaegu-license.txt')
 for (const [font, dir] of [
   ['anton', '@fontsource/anton'],
   ['geist', '@fontsource-variable/geist'],
   ['plex', '@fontsource/ibm-plex-mono'],
+  ...[
+    'bricolage-grotesque',
+    'literata',
+    'archivo',
+    'unbounded',
+    'big-shoulders',
+    'quicksand',
+    'nunito',
+    'pixelify-sans',
+  ].map((name) => [name, '@fontsource-variable/' + name]),
+  ...[
+    'lilita-one',
+    'vt323',
+    'chakra-petch',
+    'bellefair',
+    'barlow-condensed',
+    'press-start-2p',
+    'b612',
+    'michroma',
+    'jersey-10',
+    'gloock',
+  ].map((name) => [name, '@fontsource/' + name]),
 ]) {
   await copyFile('node_modules/' + dir + '/LICENSE', 'dist/assets/' + font + '-license.txt')
 }

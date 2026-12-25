@@ -77,6 +77,220 @@
   },
   "projects": [
     {
+      "id": "teolote",
+      "title": "Teolote",
+      "category": "games",
+      "year": "2026",
+      "description": {
+        "es": "Una mascota virtual para dos personas. Vive en los dos teléfonos, habla un idioma propio y se cuida entre los dos.",
+        "en": "A virtual pet for two. It lives on both phones, speaks a language of its own and is raised together."
+      },
+      "media": [
+        "/media/teolote/portada-noche.webp",
+        "/media/teolote/portada-dia.webp",
+        "/media/teolote/saluda.webp",
+        "/media/teolote/sorpresa.webp",
+        "/media/teolote/mimos.webp",
+        "/media/teolote/calcetin.mp4",
+        "/media/teolote/masa.mp4",
+        "/media/teolote/vuelo.webp",
+        "/media/teolote/lluvia.webp",
+        "/media/teolote/eco.webp",
+        "/media/teolote/durmiendo.webp",
+        "/media/teolote/cuarto.mp4"
+      ],
+      "tools": "TypeScript, Three.js, Supabase, Blender, Vite",
+      "demo": "https://teolote.app",
+      "repo": "",
+      "hidden": false
+    },
+    {
+      "id": "brick",
+      "title": "Hold My Brick / Mira mi Bloque",
+      "category": "motion",
+      "year": "2026",
+      "description": {
+        "es": "Cortos verticales de terror y humor en un pueblo de juguete. Cada episodio cambia una sola regla del mundo, en inglés y en español.",
+        "en": "Vertical horror-comedy shorts set in a toy town. Each episode changes one rule of the world, in English and Spanish."
+      },
+      "media": [
+        "/media/brick/ep025_en.webp",
+        "/media/brick/ep017.mp4",
+        "/media/brick/ep021.mp4",
+        "/media/brick/ep025.mp4",
+        "/media/brick/ep027.mp4",
+        "/media/brick/ep031.mp4",
+        "/media/brick/ep037.mp4",
+        "/media/brick/ep017_en.webp",
+        "/media/brick/ep017_es.webp",
+        "/media/brick/ep021_en.webp",
+        "/media/brick/ep021_es.webp",
+        "/media/brick/ep025_es.webp",
+        "/media/brick/ep027_en.webp",
+        "/media/brick/ep027_es.webp",
+        "/media/brick/ep031_en.webp",
+        "/media/brick/ep031_es.webp",
+        "/media/brick/ep037_en.webp",
+        "/media/brick/ep037_es.webp",
+        "/media/brick/ep017-es.mp4",
+        "/media/brick/ep021-es.mp4",
+        "/media/brick/ep025-es.mp4",
+        "/media/brick/ep027-es.mp4",
+        "/media/brick/ep031-es.mp4",
+        "/media/brick/ep037-es.mp4"
+      ],
+      "tools": "Blender, Three.js, Remotion",
+      "demo": "https://www.youtube.com/@HoldMyBrickStories",
+      "repo": "",
+      "hidden": false
+    },
+    {
+      "id": "leyendas",
+      "title": "Leyendas PS1",
+      "category": "motion",
+      "year": "2026",
+      "description": {
+        "es": "Leyendas colombianas de terror animadas como un juego de la primera PlayStation: el duende, el Mohán y quienes los oyeron.",
+        "en": "Colombian horror legends animated like a game for the first PlayStation: the duende, the Mohán and the people who heard them."
+      },
+      "media": [
+        "/media/leyendas/agua-mansa.webp",
+        "/media/leyendas/ep01.mp4",
+        "/media/leyendas/ep02.mp4",
+        "/media/leyendas/ep03.mp4",
+        "/media/leyendas/mohan.webp",
+        "/media/leyendas/duende.webp"
+      ],
+      "tools": "Blender, Mixamo, Python",
+      "demo": "",
+      "repo": "",
+      "hidden": false
+    },
+    {
+      "id": "avp",
+      "title": "AVP × Minecraft",
+      "category": "games",
+      "year": "2026",
+      "description": {
+        "es": "El mod AliensVsPredator, de Minecraft 1.12.2, portado a la 26.4.1 y ampliado con nueva inteligencia, animaciones, armas y la nave Derelict.",
+        "en": "The AliensVsPredator mod, ported from Minecraft 1.12.2 to 26.4.1 and expanded with new AI, animations, weapons and the Derelict ship."
+      },
+      "media": [
+        "/media/avp/avp_76.webp",
+        "/media/avp/especies-1.mp4",
+        "/media/avp/especies-2.mp4",
+        "/media/avp/nave.webp",
+        "/media/avp/huevos.webp",
+        "/media/avp/colmena.webp",
+        "/media/avp/sala.webp",
+        "/media/avp/cabina.webp",
+        "/media/avp/drone-animado.mp4",
+        "/media/avp/yautja-warrior.mp4",
+        "/media/avp/avp_68.webp",
+        "/media/avp/avp_26.webp"
+      ],
+      "tools": "Java, NeoForge, Gradle, Python",
+      "demo": "",
+      "repo": "",
+      "hidden": false
+    },
+    {
+      "id": "evolucion",
+      "title": "Evolución",
+      "category": "3d",
+      "year": "2026",
+      "description": {
+        "es": "Los dos personajes que compitieron por ser la mascota de Teolote: una criatura del bosque y un ajolote dragón, cada uno con seis edades.",
+        "en": "The two characters that competed to become Teolote’s pet: a forest creature and an axolotl dragon, each with six ages."
+      },
+      "media": [
+        "/media/evolucion/portada.webp",
+        "/media/evolucion/bosque.webp",
+        "/media/evolucion/ajolote.webp",
+        "/media/evolucion/bosque-huevo.webp",
+        "/media/evolucion/bosque-bebe.webp",
+        "/media/evolucion/bosque-nino.webp",
+        "/media/evolucion/bosque-joven.webp",
+        "/media/evolucion/bosque-adulto.webp",
+        "/media/evolucion/bosque-anciano.webp",
+        "/media/evolucion/ajolote-huevo.webp",
+        "/media/evolucion/ajolote-bebe.webp",
+        "/media/evolucion/ajolote-nino.webp",
+        "/media/evolucion/ajolote-joven.webp",
+        "/media/evolucion/ajolote-adulto.webp",
+        "/media/evolucion/ajolote-anciano.webp"
+      ],
+      "tools": "Blender, Python",
+      "demo": "",
+      "repo": "",
+      "hidden": false
+    },
+    {
+      "id": "novena",
+      "title": "La noche de las luces",
+      "category": "web",
+      "year": "2026",
+      "description": {
+        "es": "Una novena de aguinaldos para la sala de la casa. El televisor cuenta la historia con dibujos de luz y la familia participa desde el celular.",
+        "en": "A Colombian Christmas novena for the living room. The TV tells the story in drawings of light and the family joins in from their phones."
+      },
+      "media": [
+        "/media/novena/nacimiento.webp",
+        "/media/novena/angel.webp",
+        "/media/novena/reyes.webp",
+        "/media/novena/flor.webp",
+        "/media/novena/sol.webp",
+        "/media/novena/pesebre.webp",
+        "/media/novena/menu.webp",
+        "/media/novena/juegos.webp",
+        "/media/novena/navidad.webp"
+      ],
+      "tools": "JavaScript, Three.js, Node.js, WebSocket",
+      "demo": "",
+      "repo": "",
+      "hidden": false
+    },
+    {
+      "id": "radar",
+      "title": "Radar de Olas",
+      "category": "web",
+      "year": "2026",
+      "description": {
+        "es": "Un tablero que detecta de qué empieza a hablar la gente técnica y creativa, mide si crece y avisa cuándo la ola ya pasó.",
+        "en": "A dashboard that spots what technical and creative people are starting to talk about, measures whether it grows and warns when the wave has passed."
+      },
+      "media": [
+        "/media/radar/hoy.webp"
+      ],
+      "tools": "JavaScript, Node.js, Apify",
+      "demo": "",
+      "repo": "",
+      "hidden": false
+    },
+    {
+      "id": "tree3",
+      "title": "TREE(3)",
+      "category": "web",
+      "year": "2026",
+      "description": {
+        "es": "Una explicación interactiva en 3D de uno de los números finitos más grandes que existen, contada con semillas de tres colores.",
+        "en": "An interactive 3D explanation of one of the largest finite numbers in mathematics, told with seeds in three colors."
+      },
+      "media": [
+        "/media/tree3/portada.webp",
+        "/media/tree3/reglas.webp",
+        "/media/tree3/uno.webp",
+        "/media/tree3/dos.webp",
+        "/media/tree3/tres.webp",
+        "/media/tree3/escala.webp",
+        "/media/tree3/finito.webp"
+      ],
+      "tools": "JavaScript, Three.js, GLSL",
+      "demo": "",
+      "repo": "",
+      "hidden": false
+    },
+    {
       "id": "dailyCare",
       "title": "DailyCare",
       "category": "web",
@@ -98,21 +312,26 @@
     },
     {
       "id": "machine",
-      "title": "Machine Rebirth",
+      "title": "Motion & Machines",
       "category": "3d",
       "year": "2020",
       "description": {
-        "es": "Dos estudios de modelado mecánico. Las articulaciones expuestas de Machine Rebirth contrastan con la carrocería curva de Gothic Doc Hutson.",
-        "en": "Two mechanical modeling studies. The exposed joints of Machine Rebirth contrast with the curved bodywork of Gothic Doc Hutson."
+        "es": "Cuatro estudios en 3D, de la máquina al movimiento: un robot de varillas, un carro gótico, un cactus de caricatura y una prueba de captura de movimiento.",
+        "en": "Four 3D studies, from machine to movement: a robot made of rods, a gothic car, a cartoon cactus and a motion capture test."
       },
       "media": [
         "/media/3d/models_004.webp",
-        "/media/3d/models_003.webp"
+        "/media/3d/models_003.webp",
+        "/media/3d/models_001.mp4",
+        "/media/3d/models_002.mp4"
       ],
       "tools": "",
       "demo": "",
       "repo": "",
-      "hidden": false
+      "hidden": false,
+      "aliases": [
+        "motion"
+      ]
     },
     {
       "id": "spaceTourism",
@@ -258,24 +477,6 @@
       "hidden": false
     },
     {
-      "id": "motion",
-      "title": "Mocap & Cartoon Cactus",
-      "category": "3d",
-      "year": "2020",
-      "description": {
-        "es": "Dos pruebas en movimiento para explorar la captura de movimiento y el diseño de personajes.",
-        "en": "Two moving studies exploring motion capture and character design."
-      },
-      "media": [
-        "/media/3d/models_001.mp4",
-        "/media/3d/models_002.mp4"
-      ],
-      "tools": "",
-      "demo": "",
-      "repo": "",
-      "hidden": false
-    },
-    {
       "id": "bilbo",
       "title": "Bilbo’s Plan",
       "category": "pixel",
@@ -326,21 +527,6 @@
       ],
       "tools": "",
       "demo": "",
-      "repo": "",
-      "hidden": false
-    },
-    {
-      "id": "cena",
-      "title": "Última Cena",
-      "category": "motion",
-      "year": "2019",
-      "description": {
-        "es": "Cortometraje de animación. La pieza completa está disponible en YouTube.",
-        "en": "An animated short film. Watch the full piece on YouTube."
-      },
-      "media": [],
-      "tools": "",
-      "demo": "https://youtu.be/qKh645vAJjo",
       "repo": "",
       "hidden": false
     }
