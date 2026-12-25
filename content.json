@@ -4,12 +4,12 @@
   "given": "Christian",
   "family": "Andrade",
   "role": {
-    "es": "Desarrollador de Software",
-    "en": "Frontend Developer"
+    "es": "Desarrollador frontend",
+    "en": "Frontend developer"
   },
   "specialty": {
-    "es": "Frontend | Artista 3D | Agentes de IA",
-    "en": "Design - 3D Art - AI Agents"
+    "es": "que construye con agentes de IA",
+    "en": "building with AI agents"
   },
   "eyebrow": {
     "es": "Portafolio",
@@ -21,42 +21,110 @@
   },
   "portrait": "/media/aboutMe/chris.webp",
   "bio": {
-    "es": "Soy ingeniero en Diseño de Entretenimiento Digital. Trabajo entre el código y el arte. Me interesa tanto cómo se siente navegar una interfaz como la luz que da vida a un escenario en 3D.",
-    "en": "I’m a Digital Entertainment Design engineer working across code and art. I care as much about how it feels to navigate an interface as I do about the light that brings a 3D scene to life."
+    "es": "Soy desarrollador frontend. He construido interfaces en producción para monitorear pacientes y sensores en tiempo real, con React y TypeScript. Vengo del diseño de entretenimiento digital, así que también trabajo en 3D.",
+    "en": "I’m a frontend developer. I’ve built production interfaces that monitor patients and sensors in real time, with React and TypeScript. My degree is in digital entertainment design, so I work in 3D too."
   },
-  "skills": "React, JavaScript, HTML, CSS, Git, SQL, Figma, Blender, Unity, Photoshop, Illustrator",
+  "skills": "TypeScript, React, Next.js, Three.js, Tailwind CSS, Redux, React Query, Storybook, Jest, Node.js, Python, Claude Code, MCP, LangGraph, Docker, Git, Figma, Blender",
   "languages": {
-    "es": "Español nativo · Inglés B2 · Italiano C1",
-    "en": "Spanish native · English B2 · Italian C1"
+    "es": "Español nativo · Inglés C1 (EF SET) · Italiano B1",
+    "en": "Spanish native · English C1 (EF SET) · Italian B1"
   },
   "timeline": [
     {
-      "title": "Netux",
-      "detail": {
-        "es": "Desarrollador frontend con React",
-        "en": "React frontend developer"
+      "group": "work",
+      "title": "UPB & EAFIT",
+      "date": {
+        "es": "09/2026 – 11/2026",
+        "en": "09/2026 – 11/2026"
       },
-      "date": "2021"
+      "detail": {
+        "es": "Desarrollador frontend y web 3D · MOREHA y OmniSense",
+        "en": "Frontend & 3D web developer · MOREHA and OmniSense"
+      },
+      "note": {
+        "es": "Plataforma que muestra en tiempo real los datos de más de 20 sensores por vivienda. Rediseñé la interfaz, unifiqué las gráficas en componentes reutilizables, construí la sala de sensores en 3D y corregí fallas de carga en producción.",
+        "en": "A platform showing live data from more than 20 sensors per home. I redesigned the interface, turned duplicated charts into reusable components, built the 3D sensor room and fixed data-loading defects in production."
+      }
     },
     {
+      "group": "work",
+      "title": "Netux",
+      "date": {
+        "es": "12/2021 – 07/2024",
+        "en": "12/2021 – 07/2024"
+      },
+      "detail": {
+        "es": "Desarrollador frontend · Mi Paciente",
+        "en": "Frontend developer · Mi Paciente"
+      },
+      "note": {
+        "es": "Fui uno de los principales desarrolladores frontend de Mi Paciente, una plataforma de telemedicina en producción. Les muestra a los médicos los signos vitales y el estado de los equipos en tiempo real. Trabajé con producto, diseño y backend en equipos SCRUM.",
+        "en": "I was one of the main frontend developers of Mi Paciente, a telemedicine platform in production. It shows physicians vital signs and equipment status in real time. I worked with product, design and backend in SCRUM teams."
+      }
+    },
+    {
+      "group": "other",
+      "title": "Concentrix",
+      "date": {
+        "es": "11/2025 – hoy",
+        "en": "11/2025 – present"
+      },
+      "detail": {
+        "es": "Soporte técnico bilingüe para Supercell",
+        "en": "Bilingual technical support for Supercell"
+      }
+    },
+    {
+      "group": "other",
+      "title": "Velocity",
+      "date": {
+        "es": "11/2024 – 08/2025",
+        "en": "11/2024 – 08/2025"
+      },
+      "detail": {
+        "es": "Supervisor de soporte · Equipo de 28 personas, dos ascensos en cinco meses",
+        "en": "Support supervisor · Team of 28, promoted twice in five months"
+      }
+    },
+    {
+      "group": "other",
       "title": "Monster Truck Ninja",
+      "date": {
+        "es": "06/2021 – 12/2021",
+        "en": "06/2021 – 12/2021"
+      },
       "detail": {
         "es": "Artista 3D · Personajes, entornos y animación",
         "en": "3D artist · Characters, environments and animation"
-      },
-      "date": "2021"
+      }
     },
     {
+      "group": "study",
+      "title": "Makaia",
+      "date": {
+        "es": "2023 – 2024",
+        "en": "2023 – 2024"
+      },
+      "detail": {
+        "es": "Bootcamp de desarrollo web frontend",
+        "en": "Front-end web development bootcamp"
+      }
+    },
+    {
+      "group": "study",
       "title": "Universidad Pontificia Bolivariana",
+      "date": {
+        "es": "2018 – 2022",
+        "en": "2018 – 2022"
+      },
       "detail": {
         "es": "Ingeniería en Diseño de Entretenimiento Digital",
         "en": "Digital Entertainment Design Engineering"
-      },
-      "date": "2018 – 2021"
+      }
     }
   ],
   "email": "ce.andrade.p@gmail.com",
-  "cv": "https://drive.google.com/file/d/1IFUnwzpjmUN3W5HpwDi2sWW12ohKwlRp/view?usp=sharing",
+  "cv": "/cv/christian-andrade-cv.pdf",
   "links": [
     {
       "name": "GitHub",
@@ -102,7 +170,92 @@
       "tools": "TypeScript, Three.js, Supabase, Blender, Vite",
       "demo": "https://teolote.app",
       "repo": "",
-      "hidden": false
+      "hidden": false,
+      "credit": {
+        "es": "La idea, el diseño, las decisiones y las pruebas son mías. Dirigí a Claude Code, que escribió la mayor parte del código.",
+        "en": "The idea, design, decisions and testing are mine. I directed Claude Code, which wrote most of the code."
+      },
+      "study": {
+        "problem": {
+          "es": "Las mascotas virtuales se cuidan a solas. Quería una que dos personas criaran juntas, cada una desde su teléfono.",
+          "en": "Virtual pets are raised alone. I wanted one that two people could raise together, each from their own phone."
+        },
+        "decision": {
+          "es": "Se instala desde el navegador, sin tienda de aplicaciones. La criatura habla un idioma propio, así que entenderla también es parte del juego.",
+          "en": "It installs from the browser, with no app store. The creature speaks its own language, so learning to understand it is part of the game."
+        },
+        "result": {
+          "es": "Está en línea. Cada cambio pasa por revisión de tipos y pruebas automáticas antes de publicarse, y la página se mide con el procesador limitado para que funcione en teléfonos modestos.",
+          "en": "It is live. Every change goes through type checks and automated tests before release, and the site is measured with a throttled processor so it holds up on modest phones."
+        }
+      }
+    },
+    {
+      "id": "moreha",
+      "title": "MOREHA",
+      "category": "web",
+      "year": "2026",
+      "description": {
+        "es": "Una plataforma que muestra en tiempo real lo que miden los sensores de viviendas hechas con escombros reciclados, con una sala en 3D para recorrerlos.",
+        "en": "A platform showing live readings from sensors in homes built with recycled rubble, with a 3D room to explore them."
+      },
+      "tools": "React, Vite, Tailwind CSS, Three.js, FIWARE, Docker, GitLab CI/CD",
+      "media": [
+        "/media/moreha/sala.webp",
+        "/media/moreha/sensor1.webp",
+        "/media/moreha/sensor2.webp",
+        "/media/moreha/sensor3.webp",
+        "/media/moreha/sensor4.webp",
+        "/media/moreha/sensor5.webp",
+        "/media/moreha/sensor6.webp",
+        "/media/moreha/sensor7.webp",
+        "/media/moreha/sensor8.webp",
+        "/media/moreha/sensor9.webp",
+        "/media/moreha/tablero.webp",
+        "/media/moreha/confort.webp",
+        "/media/moreha/inicio.webp",
+        "/media/moreha/omnisense.webp"
+      ],
+      "demo": "https://frontend-topaz-theta-15.vercel.app",
+      "repo": "",
+      "hidden": false,
+      "credit": {
+        "es": "Proyecto del Grupo de Investigación en Bioingeniería de la UPB con EAFIT. Entré como colaborador, entre septiembre y noviembre de 2026, a cargo de la interfaz y la sala 3D. En el portal de OmniSense usé Claude Code y revisé el código antes de cada publicación.",
+        "en": "A project by the UPB Bioengineering Research Group with EAFIT. I joined as a collaborator from September to November 2026, working on the interface and the 3D room. On the OmniSense portal I used Claude Code and reviewed the code before every deploy."
+      }
+    },
+    {
+      "id": "radar",
+      "title": "Radar de Olas",
+      "category": "web",
+      "year": "2026",
+      "description": {
+        "es": "Un tablero que detecta de qué empieza a hablar la gente técnica y creativa, mide si crece y avisa cuándo la ola ya pasó.",
+        "en": "A dashboard that spots what technical and creative people are starting to talk about, measures whether it grows and warns when the wave has passed."
+      },
+      "media": ["/media/radar/hoy.webp"],
+      "tools": "JavaScript, Node.js, Apify",
+      "demo": "",
+      "repo": "",
+      "hidden": false,
+      "credit": {
+        "es": "Definí qué medir, las reglas y cómo se comprueban los aciertos. Dirigí a Claude Code, que escribió la mayor parte del código. El análisis de cada día también lo redacta Claude, con instrucciones escritas.",
+        "en": "I defined what to measure, the rules and how hits are verified. I directed Claude Code, which wrote most of the code. Claude also writes the daily analysis, following written instructions."
+      },
+      "study": {
+        "problem": {
+          "es": "Cuando la prensa habla de un tema, muchas veces ya es tarde para hacer algo con él.",
+          "en": "By the time the press covers a topic, it is often too late to do anything with it."
+        },
+        "decision": {
+          "es": "Cuatro señales deciden: si crece, si alguien paga, si queda espacio y si es temprano. El gasto en datos se detiene solo al llegar a un tope mensual.",
+          "en": "Four signals decide: is it growing, is someone paying, is there room, is it early. Data spending stops by itself at a monthly cap."
+        },
+        "result": {
+          "es": "Vigila 53 temas y solo avisa cuando hay algo que decidir. Las reglas tienen pruebas automáticas, y cada predicción queda guardada para comprobar si acertó.",
+          "en": "It watches 53 topics and only alerts when there is something to decide. The rules have automated tests, and every prediction is stored to check whether it was right."
+        }
+      }
     },
     {
       "id": "brick",
@@ -142,29 +295,11 @@
       "tools": "Blender, Three.js, Remotion",
       "demo": "https://www.youtube.com/@HoldMyBrickStories",
       "repo": "",
-      "hidden": false
-    },
-    {
-      "id": "leyendas",
-      "title": "Leyendas PS1",
-      "category": "motion",
-      "year": "2026",
-      "description": {
-        "es": "Leyendas colombianas de terror animadas como un juego de la primera PlayStation: el duende, el Mohán y quienes los oyeron.",
-        "en": "Colombian horror legends animated like a game for the first PlayStation: the duende, the Mohán and the people who heard them."
-      },
-      "media": [
-        "/media/leyendas/agua-mansa.webp",
-        "/media/leyendas/ep01.mp4",
-        "/media/leyendas/ep02.mp4",
-        "/media/leyendas/ep03.mp4",
-        "/media/leyendas/mohan.webp",
-        "/media/leyendas/duende.webp"
-      ],
-      "tools": "Blender, Mixamo, Python",
-      "demo": "",
-      "repo": "",
-      "hidden": false
+      "hidden": false,
+      "credit": {
+        "es": "Las historias, la dirección y la selección final son mías. Dirigí a Claude Code, que escribió la mayor parte del código de animación y montaje. Las voces son de un modelo local.",
+        "en": "The stories, direction and final cut are mine. I directed Claude Code, which wrote most of the animation and editing code. The voices come from a local model."
+      }
     },
     {
       "id": "avp",
@@ -192,7 +327,67 @@
       "tools": "Java, NeoForge, Gradle, Python",
       "demo": "",
       "repo": "",
-      "hidden": false
+      "hidden": false,
+      "credit": {
+        "es": "Elegí qué portar y qué cambiar, y lo probé dentro del juego. Dirigí a Claude Code, que escribió la mayor parte del código. El mod original es de sus autores.",
+        "en": "I chose what to port and what to change, and tested it in the game. I directed Claude Code, which wrote most of the code. The original mod belongs to its authors."
+      }
+    },
+    {
+      "id": "novena",
+      "title": "La noche de las luces",
+      "category": "web",
+      "year": "2026",
+      "description": {
+        "es": "Una novena de aguinaldos para la sala de la casa. El televisor cuenta la historia con dibujos de luz y la familia participa desde el celular.",
+        "en": "A Colombian Christmas novena for the living room. The TV tells the story in drawings of light and the family joins in from their phones."
+      },
+      "media": [
+        "/media/novena/nacimiento.webp",
+        "/media/novena/angel.webp",
+        "/media/novena/reyes.webp",
+        "/media/novena/flor.webp",
+        "/media/novena/sol.webp",
+        "/media/novena/pesebre.webp",
+        "/media/novena/menu.webp",
+        "/media/novena/juegos.webp",
+        "/media/novena/navidad.webp"
+      ],
+      "tools": "JavaScript, Three.js, Node.js, WebSocket",
+      "demo": "",
+      "repo": "",
+      "hidden": false,
+      "credit": {
+        "es": "La idea, el recorrido y las pruebas en casa son mías. Dirigí a Claude Code, que escribió la mayor parte del código.",
+        "en": "The idea, the flow and the testing at home are mine. I directed Claude Code, which wrote most of the code."
+      }
+    },
+    {
+      "id": "leyendas",
+      "title": "Leyendas PS1",
+      "category": "motion",
+      "year": "2026",
+      "description": {
+        "es": "Leyendas colombianas de terror animadas como un juego de la primera PlayStation: el duende, el Mohán y quienes los oyeron.",
+        "en": "Colombian horror legends animated like a game for the first PlayStation: the duende, the Mohán and the people who heard them."
+      },
+      "media": [
+        "/media/leyendas/agua-mansa.webp",
+        "/media/leyendas/ep01.mp4",
+        "/media/leyendas/ep02.mp4",
+        "/media/leyendas/ep03.mp4",
+        "/media/leyendas/mohan.webp",
+        "/media/leyendas/duende.webp"
+      ],
+      "tools": "Blender, Mixamo, Python",
+      "demo": "",
+      "repo": "",
+      "hidden": false,
+      "credit": {
+        "es": "La dirección y las decisiones visuales son mías. Dirigí a Claude Code, que escribió la mayor parte del código que arma y anima las escenas.",
+        "en": "The direction and visual decisions are mine. I directed Claude Code, which wrote most of the code that builds and animates the scenes."
+      },
+      "archived": true
     },
     {
       "id": "evolucion",
@@ -223,49 +418,12 @@
       "tools": "Blender, Python",
       "demo": "",
       "repo": "",
-      "hidden": false
-    },
-    {
-      "id": "novena",
-      "title": "La noche de las luces",
-      "category": "web",
-      "year": "2026",
-      "description": {
-        "es": "Una novena de aguinaldos para la sala de la casa. El televisor cuenta la historia con dibujos de luz y la familia participa desde el celular.",
-        "en": "A Colombian Christmas novena for the living room. The TV tells the story in drawings of light and the family joins in from their phones."
+      "hidden": false,
+      "credit": {
+        "es": "El diseño y la elección de los personajes son míos. Dirigí a Claude Code, que escribió la mayor parte del código con el que se construyeron en Blender.",
+        "en": "The design and choice of characters are mine. I directed Claude Code, which wrote most of the code used to build them in Blender."
       },
-      "media": [
-        "/media/novena/nacimiento.webp",
-        "/media/novena/angel.webp",
-        "/media/novena/reyes.webp",
-        "/media/novena/flor.webp",
-        "/media/novena/sol.webp",
-        "/media/novena/pesebre.webp",
-        "/media/novena/menu.webp",
-        "/media/novena/juegos.webp",
-        "/media/novena/navidad.webp"
-      ],
-      "tools": "JavaScript, Three.js, Node.js, WebSocket",
-      "demo": "",
-      "repo": "",
-      "hidden": false
-    },
-    {
-      "id": "radar",
-      "title": "Radar de Olas",
-      "category": "web",
-      "year": "2026",
-      "description": {
-        "es": "Un tablero que detecta de qué empieza a hablar la gente técnica y creativa, mide si crece y avisa cuándo la ola ya pasó.",
-        "en": "A dashboard that spots what technical and creative people are starting to talk about, measures whether it grows and warns when the wave has passed."
-      },
-      "media": [
-        "/media/radar/hoy.webp"
-      ],
-      "tools": "JavaScript, Node.js, Apify",
-      "demo": "",
-      "repo": "",
-      "hidden": false
+      "archived": true
     },
     {
       "id": "tree3",
@@ -288,7 +446,12 @@
       "tools": "JavaScript, Three.js, GLSL",
       "demo": "",
       "repo": "",
-      "hidden": false
+      "hidden": false,
+      "credit": {
+        "es": "Elegí el tema, la explicación y el estilo. Dirigí a Claude Code, que escribió la mayor parte del código.",
+        "en": "I chose the subject, the explanation and the style. I directed Claude Code, which wrote most of the code."
+      },
+      "archived": true
     },
     {
       "id": "dailyCare",
@@ -308,7 +471,12 @@
       "tools": "JavaScript, Sass, React, Redux, Firebase, HTML, Tailwind, Ant Design",
       "demo": "https://daily-care-504df.web.app/sign-in",
       "repo": "https://github.com/Jakekap/dailycare-project-frontend-6",
-      "hidden": false
+      "hidden": false,
+      "credit": {
+        "es": "Proyecto de cinco personas durante el bootcamp de Makaia. Yo hice la vista de inicio, las pantallas de carga y de acceso, el menú móvil y el pie de página.",
+        "en": "A five-person project from the Makaia bootcamp. I made the home view, the loading and login screens, the mobile menu and the footer."
+      },
+      "archived": true
     },
     {
       "id": "machine",
@@ -329,9 +497,8 @@
       "demo": "",
       "repo": "",
       "hidden": false,
-      "aliases": [
-        "motion"
-      ]
+      "aliases": ["motion"],
+      "archived": true
     },
     {
       "id": "spaceTourism",
@@ -353,7 +520,12 @@
       "tools": "JavaScript, Sass, React, HTML",
       "demo": "https://space-tourism-makaia.vercel.app/",
       "repo": "https://github.com/Jakekap/workshop-2",
-      "hidden": false
+      "hidden": false,
+      "credit": {
+        "es": "Ejercicio de tres personas durante el bootcamp de Makaia. Yo hice los destinos y la navegación adaptable, e integré el trabajo del equipo. La mayoría de los commits son míos.",
+        "en": "A three-person exercise from the Makaia bootcamp. I made the destinations and the responsive navigation, and integrated the team’s work. Most of the commits are mine."
+      },
+      "archived": true
     },
     {
       "id": "where",
@@ -382,7 +554,8 @@
       "tools": "",
       "demo": "https://youtu.be/rTUz4ud2rHw",
       "repo": "",
-      "hidden": false
+      "hidden": false,
+      "archived": true
     },
     {
       "id": "findy",
@@ -402,7 +575,12 @@
       "tools": "JavaScript, Sass, React, HTML",
       "demo": "https://findy-makaia.vercel.app",
       "repo": "https://github.com/Jakekap/findy-makaia",
-      "hidden": false
+      "hidden": false,
+      "credit": {
+        "es": "Proyecto de cuatro personas durante el bootcamp de Makaia. Yo armé la base, el acceso y las publicaciones nuevas, e integré el trabajo del equipo.",
+        "en": "A four-person project from the Makaia bootcamp. I set up the base, the login and new posts, and integrated the team’s work."
+      },
+      "archived": true
     },
     {
       "id": "anubis",
@@ -429,7 +607,8 @@
       "tools": "",
       "demo": "",
       "repo": "",
-      "hidden": false
+      "hidden": false,
+      "archived": true
     },
     {
       "id": "flightApp",
@@ -452,7 +631,12 @@
       "tools": "JavaScript, Sass, React, HTML, Material UI",
       "demo": "https://flightapp-makaia.vercel.app/",
       "repo": "",
-      "hidden": false
+      "hidden": false,
+      "credit": {
+        "es": "Proyecto en equipo durante el bootcamp de Makaia. Yo hice la página de inicio, la base de datos y las rutas, e integré el trabajo del equipo. La mayoría de los commits son míos.",
+        "en": "A team project from the Makaia bootcamp. I made the home page, the database and the routes, and integrated the team’s work. Most of the commits are mine."
+      },
+      "archived": true
     },
     {
       "id": "invacion",
@@ -474,7 +658,8 @@
       "tools": "",
       "demo": "https://youtu.be/rTUz4ud2rHw",
       "repo": "",
-      "hidden": false
+      "hidden": false,
+      "archived": true
     },
     {
       "id": "bilbo",
@@ -504,7 +689,8 @@
       "tools": "",
       "demo": "",
       "repo": "",
-      "hidden": false
+      "hidden": false,
+      "archived": true
     },
     {
       "id": "commissions",
@@ -528,15 +714,16 @@
       "tools": "",
       "demo": "",
       "repo": "",
-      "hidden": false
+      "hidden": false,
+      "archived": true
     }
   ],
   "headline": {
-    "es": "Desarrollador frontend y artista 3D",
-    "en": "Frontend Developer & 3D Artist"
+    "es": "Desarrollador frontend que construye con agentes de IA",
+    "en": "Frontend Developer Building with AI Agents"
   },
   "services": {
-    "es": "Desarrollo aplicaciones web con React, creo modelos y animaciones 3D en Blender e integro agentes de IA. Escríbeme para hablar de tu proyecto o de una vacante.",
-    "en": "I build web apps with React, create 3D models and animations in Blender, and integrate AI agents. Get in touch about a project or a job opening."
+    "es": "Uso agentes de IA para programar a diario: defino el problema, dirijo el trabajo, reviso el resultado y lo pruebo antes de publicarlo. Estoy disponible para trabajar en remoto o híbrido desde Medellín.",
+    "en": "I code with AI agents every day: I define the problem, direct the work, review the result and test it before it ships. I’m available for remote or hybrid work from Medellín."
   }
 }

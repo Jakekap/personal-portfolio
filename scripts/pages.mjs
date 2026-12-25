@@ -17,7 +17,7 @@ const hash = async (path) =>
     .digest('hex')
 async function target(name) {
   if (
-    !/^(?:assets|uploads|worlds|media)\/(?:[\w-]+\/)*[\w.-]+$|^(?:(?:en|es)\/)?(?:projects\/[\w-]+\/)?index\.html$|^(?:robots\.txt|sitemap\.xml|jk\.svg|\.nojekyll)$/.test(
+    !/^(?:assets|uploads|worlds|media)\/(?:[\w-]+\/)*[\w.-]+$|^(?:(?:en|es)\/)?(?:projects\/[\w-]+\/)?index\.html$|^cv\/[\w-]+\.pdf$|^(?:robots\.txt|sitemap\.xml|jk\.svg|\.nojekyll)$/.test(
       name,
     ) ||
     name.includes('..')

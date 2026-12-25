@@ -15,7 +15,7 @@ import {
   Minimize2,
 } from 'lucide-react'
 import Hero, { Header } from './Hero'
-import { categories, video, translated } from './shared'
+import { categories, inView, video, translated } from './shared'
 import './style.css'
 import { Backdrop, themeFor } from './Worlds'
 import { useEngine } from './useEngine'
@@ -379,6 +379,7 @@ function Project({
           <div className='details'>
             <h1>{p.title}</h1>
             <p>{translated(p.description, es ? 'es' : 'en')}</p>
+            {p.credit && <p className='tools'>{translated(p.credit, es ? 'es' : 'en')}</p>}
             {p.tools && <p className='tools'>{p.tools}</p>}
             <div className='projectLinks'>
               <a
@@ -458,7 +459,8 @@ const Card = memo(function Card({ p, i, es, href, loaded, act }) {
 function Work({ engine, data, projects, es, category, setCategory, open, paused, controller }) {
   const [list, view] = useState(false)
   useMotion(category, list, paused, engine)
-  const items = projects.filter((p) => !category || p.category === category)
+  const items = projects.filter((p) => inView(p, category))
+  const archived = projects.filter((p) => p.archived).length
   const filters = Object.entries(categories).filter(([k]) => projects.some((p) => p.category === k))
   const gallery = useRef(),
     stops = useRef([])
@@ -623,11 +625,15 @@ function Work({ engine, data, projects, es, category, setCategory, open, paused,
       <div className='library'>
         <h2>
           {es ? 'Proyectos' : 'Work'}
-          <sup>({String(projects.length).padStart(2, '0')})</sup>
+          <sup>({String(items.length).padStart(2, '0')})</sup>
         </h2>
         <div className='toolbar'>
           <div className='filters'>
-            {[['', ['Todo', 'All']], ...filters].map(([k, labels]) => (
+            {[
+              ['', ['Destacados', 'Featured']],
+              ...filters,
+              ...(archived ? [['archive', ['Archivo', 'Archive']]] : []),
+            ].map(([k, labels]) => (
               <button key={k} aria-pressed={category === k} onClick={() => setCategory(k)}>
                 {labels[es ? 0 : 1]}
               </button>
@@ -663,9 +669,28 @@ function Work({ engine, data, projects, es, category, setCategory, open, paused,
             />
           ))}
         </div>
+        {!category && archived > 0 && (
+          <button
+            className='toArchive'
+            onClick={() => {
+              setCategory('archive')
+              gallery.current.scrollIntoView({ behavior: 'instant' })
+            }}
+          >
+            {es
+              ? `Ver el archivo: ${archived} proyectos más`
+              : `See the archive: ${archived} more projects`}
+            <ArrowRight size={20} />
+          </button>
+        )}
       </div>
     </section>
   )
+}
+const periods = {
+  work: ['Experiencia en desarrollo', 'Development experience'],
+  other: ['Otra experiencia', 'Other experience'],
+  study: ['Formación', 'Education'],
 }
 function Profile({ data, es, t, controller }) {
   const [copied, set] = useState(false)
@@ -737,15 +762,26 @@ function Profile({ data, es, t, controller }) {
             </div>
           )}
           <div className='languages'>{t(data.languages)}</div>
-          {data.timeline.map((job, i) => (
-            <div className='timeline' key={i}>
-              <div>
-                <strong>{job.title}</strong>
-                <span>{t(job.detail)}</span>
-              </div>
-              <span className='mono'>{job.date}</span>
-            </div>
-          ))}
+          {Object.entries(periods).map(([group, label]) => {
+            const jobs = data.timeline.filter((job) => (job.group || 'work') === group)
+            return (
+              jobs.length > 0 && (
+                <section className='period' key={group}>
+                  <h3>{label[es ? 0 : 1]}</h3>
+                  {jobs.map((job, i) => (
+                    <div className='timeline' key={i}>
+                      <div>
+                        <strong>{job.title}</strong>
+                        <span>{t(job.detail)}</span>
+                        {job.note && <p>{t(job.note)}</p>}
+                      </div>
+                      <span className='mono'>{t(job.date)}</span>
+                    </div>
+                  ))}
+                </section>
+              )
+            )
+          })}
           {data.cv && (
             <Link className='contact' href={data.cv}>
               {es ? 'Ver CV' : 'View CV'}
@@ -813,7 +849,7 @@ export default function App({ data, preview = false, path = '/' }) {
   const initial = routeFor(data, path)
   const [lang, language] = useState(initial.lang)
   const controller = useRef({ progress: 0, fly: 0 })
-  const [category, setCategory] = useState('')
+  const [category, setCategory] = useState(initial.project?.archived ? 'archive' : '')
   const [id, choose] = useState(initial.project?.id || '')
   const [phase, setPhase] = useState(0)
   const [paused, pause] = useState(
@@ -864,6 +900,9 @@ export default function App({ data, preview = false, path = '/' }) {
       language(current.lang)
       if (project && !event) document.getElementById('work').scrollIntoView({ behavior: 'instant' })
       choose(project)
+      const opened = legacy || current.project
+      if (opened)
+        setCategory((view) => (inView(opened, view) ? view : opened.archived ? 'archive' : ''))
       if (oldFilters[hash]) setCategory(oldFilters[hash])
       const target = routes[hash] || (oldFilters[hash] ? 'work' : hash.slice(1))
       if (target && (!event || hash.startsWith('#/')))
@@ -893,7 +932,7 @@ export default function App({ data, preview = false, path = '/' }) {
       document.getElementById('work').scrollIntoView()
     }
   }
-  const filtered = projects.filter((p) => !category || p.category === category)
+  const filtered = projects.filter((p) => inView(p, category))
   const following =
     selected && filtered.length > 1
       ? filtered[(filtered.indexOf(selected) + 1) % filtered.length]

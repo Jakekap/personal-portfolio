@@ -114,6 +114,23 @@
   position: relative;
   padding: clamp(50px, 8vw, 120px) var(--pad) 40px;
 }
+.made {
+  margin-bottom: clamp(36px, 5vw, 70px);
+}
+.made h3 {
+  font-family: var(--title);
+  font-weight: inherit;
+  margin-top: 0;
+  font-size: clamp(20px, 1.7vw, 28px);
+  line-height: 1.2;
+  margin-bottom: 0.5em;
+}
+.study {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px clamp(24px, 4vw, 64px);
+  margin-bottom: clamp(32px, 4vw, 56px);
+}
 .footTools {
   opacity: 0.8;
   margin-bottom: 20px !important;
@@ -2214,5 +2231,123 @@
 @media (max-width: 820px) and (orientation: portrait) {
   .avpTracker {
     align-content: center;
+  }
+}
+/* MOREHA: fired brick, concrete dust and the green light of a live sensor. */
+.s-moreha {
+  --bg: #7d2d17;
+  --fg: #fbeee4;
+  --hot: #9ff0b4;
+  --on: #0f3319;
+  --type: Archivo, sans-serif;
+}
+.s-moreha :is(h1, h2, h3) {
+  font-weight: 760;
+  font-stretch: 74%;
+}
+.morRoom {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr);
+  min-height: 100dvh;
+}
+.morView {
+  background: #cfc6b8;
+}
+.morView .pic,
+.morView img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.morView img {
+  object-fit: cover;
+}
+.morPanel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(22px, 3vw, 44px);
+  padding: 90px clamp(20px, 3.4vw, 60px) 50px;
+}
+.morPanel h1 {
+  font-size: clamp(42px, 5.6vw, 96px);
+  line-height: 0.96;
+}
+.morKeys {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.morKeys button {
+  min-height: 52px;
+  font-size: 18px;
+  font-weight: 650;
+  background: #ffffff1c;
+}
+.morKeys button:hover {
+  background: #ffffff36;
+}
+.morKeys button[aria-pressed='true'] {
+  background: var(--hot);
+  color: var(--on);
+}
+.morRead {
+  min-height: 8.5em;
+}
+.morRead h2 {
+  font-size: clamp(24px, 2.2vw, 36px);
+  margin-bottom: 0.35em;
+}
+.morText {
+  padding: clamp(64px, 10vw, 150px) var(--pad);
+}
+.morText h2 {
+  margin-bottom: 0.5em;
+}
+.morWide,
+.morWide img {
+  display: block;
+  width: 100%;
+}
+.morPair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 84px);
+  align-items: center;
+  padding: clamp(48px, 7vw, 110px) var(--pad) 0;
+}
+.morPair.flip .pic {
+  order: 1;
+}
+.morPair img {
+  display: block;
+  width: 100%;
+}
+.morPair h2 {
+  font-size: clamp(28px, 3.1vw, 50px);
+  margin-bottom: 0.45em;
+}
+.morNote {
+  padding: clamp(40px, 6vw, 90px) var(--pad) 0;
+  font-size: 16px !important;
+  opacity: 0.85;
+}
+@media (max-width: 820px) {
+  .study,
+  .morRoom,
+  .morPair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .morRoom {
+    min-height: 0;
+  }
+  .morView {
+    aspect-ratio: 1240 / 863;
+  }
+  .morPanel {
+    padding-block: 28px 40px;
+  }
+  .morPair.flip .pic {
+    order: 0;
   }
 }

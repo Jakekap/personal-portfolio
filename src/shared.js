@@ -24,6 +24,10 @@ export function external(url) {
     return false
   }
 }
+export const cvFile = (url) => /^\/cv\/[\w-]+\.pdf$/.test(url)
+// '' shows the featured projects. A category shows all of its projects, archived or not.
+export const inView = (p, view) =>
+  view === 'archive' ? !!p.archived : view ? p.category === view : !p.archived
 export function files(data) {
   return [data.portrait, ...data.projects.flatMap((p) => p.media)]
 }
@@ -42,7 +46,7 @@ export function validate(data) {
     throw Error('Completa el nombre y los textos de portada, perfil y contacto.')
   if (!/^[^\s@?]+@[^\s@?]+\.[^\s@?]+$/.test(data.email)) throw Error('Revisa el correo.')
   if (
-    (data.cv && !external(data.cv)) ||
+    (data.cv && !external(data.cv) && !cvFile(data.cv)) ||
     data.links.some((l) => !required(l.name) || !external(l.url))
   )
     throw Error('Revisa el CV y los enlaces de contacto. Usa https://')
@@ -50,6 +54,8 @@ export function validate(data) {
   if (files(data).some((url) => !(localFile(url) || external(url))))
     throw Error('Revisa las rutas de los archivos o usa una URL https://')
   if (!data.projects.some((p) => !p.hidden)) throw Error('Deja al menos un proyecto visible.')
+  if (!data.projects.some((p) => !p.hidden && !p.archived))
+    throw Error('Deja al menos un proyecto destacado.')
   const ids = new Set()
   for (const p of data.projects) {
     if (

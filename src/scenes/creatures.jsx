@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { Loop, Out, Pic, useScene } from './kit'
 
 export function Teolote() {
-  const { p, es } = useScene()
+  const { p, es, m } = useScene()
+  // The night cover is for the console; the other poses answer the quiz.
+  for (const n of ['portada-noche', 'sorpresa', 'mimos']) m(n)
   const t = (a, b) => (es ? a : b)
   const [guess, say] = useState('')
   const right = guess === 'mimos'

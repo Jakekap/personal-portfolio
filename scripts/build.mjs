@@ -2,7 +2,7 @@ import { prerender } from './prerender.mjs'
 import { build } from 'vite'
 import { readFile, mkdir, writeFile, copyFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
-import { files, localFile, validate } from '../src/shared.js'
+import { cvFile, files, localFile, validate } from '../src/shared.js'
 const data = JSON.parse(await readFile('content.json', 'utf8'))
 validate(data)
 data.projects = data.projects.filter((p) => !p.hidden)
@@ -14,6 +14,7 @@ for (const src of new Set([
   '/worlds/parts.webp',
   '/worlds/orbit.webp',
   ...files(data).filter(localFile),
+  ...[data.cv].filter(cvFile),
 ])) {
   await mkdir(dirname('dist' + src), { recursive: true })
   await copyFile('public' + src, 'dist' + src)

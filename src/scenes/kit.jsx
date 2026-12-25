@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
-import { video } from '../shared'
+import { translated, video } from '../shared'
 
 export const SceneContext = createContext(null)
 // { p, es, t, m, zoom, paused, used, root }
@@ -125,6 +125,38 @@ export function Out({ href, children, className = '' }) {
     </a>
   )
 }
+const studyLabels = {
+  problem: ['El problema', 'The problem'],
+  decision: ['Lo que decidí', 'What I decided'],
+  result: ['El resultado', 'The result'],
+}
+// Who did what, and why. The words come from content.json so Studio can edit them.
+function Made() {
+  const { p, es } = useScene()
+  const t = (value) => translated(value, es ? 'es' : 'en')
+  const parts = Object.entries(studyLabels).filter(([key]) => p.study?.[key] && t(p.study[key]))
+  if (!p.credit && !parts.length) return null
+  return (
+    <section className='made'>
+      {parts.length > 0 && (
+        <div className='study'>
+          {parts.map(([key, label]) => (
+            <div key={key}>
+              <h3>{label[es ? 0 : 1]}</h3>
+              <p>{t(p.study[key])}</p>
+            </div>
+          ))}
+        </div>
+      )}
+      {p.credit && t(p.credit) && (
+        <div className='credit'>
+          <h3>{es ? 'Quién hizo qué' : 'Who did what'}</h3>
+          <p>{t(p.credit)}</p>
+        </div>
+      )}
+    </section>
+  )
+}
 export function Foot({ email, home, next, nextTitle }) {
   const { p, es, used, zoom } = useScene()
   // Anything added in Studio that the scene does not place still gets shown.
@@ -144,6 +176,7 @@ export function Foot({ email, home, next, nextTitle }) {
           ))}
         </div>
       )}
+      <Made />
       {p.tools && <p className='footTools'>{p.tools}</p>}
       <div className='footLinks'>
         {p.demo && (

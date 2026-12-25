@@ -255,7 +255,8 @@ export default function Hero({
           </h2>
           <p>
             {t(data.role)}
-            <br />& {t(data.specialty)}
+            <br />
+            {t(data.specialty)}
           </p>
         </div>
         <div className='annotations' inert={phase !== 1}>

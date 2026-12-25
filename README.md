@@ -19,6 +19,14 @@ Las escenas están en `src/scenes` y se cargan solo al abrir un proyecto. `scene
 - Los personajes de Evolución giran con hojas de 24 ángulos ya renderizados. Los modelos originales de Teolote no se publican.
 - `aliases`, en `content.json`, mantiene los enlaces antiguos de un proyecto unificado. `/projects/motion/` lleva a `/projects/machine/`.
 
+## Destacados y archivo
+
+La galería abre con los proyectos destacados. Los que tienen `archived` en `content.json` salen en **Archivo** y en su categoría, y conservan su dirección. En el estudio se cambia con **Lugar**.
+
+- `credit` cuenta quién hizo qué, incluidos el equipo y la IA. `study` guarda el problema, la decisión y el resultado. Los dos salen al final de cada proyecto.
+- La experiencia se agrupa por `group`: `work`, `other` o `study`.
+- El CV está en `public/cv` y no lleva teléfono. Si lo reemplazas, quítalo antes: el sitio y el repositorio son públicos.
+
 ## Rendimiento en móvil
 
 `src/device.js` decide con `lite()` si es una pantalla táctil o pequeña. En ese caso:

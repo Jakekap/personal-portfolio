@@ -5,6 +5,7 @@ import { Brick, Leyendas } from './films'
 import { Avp, Novena } from './nights'
 import { Radar, Tree3 } from './signals'
 import { Machine, Commissions } from './studies'
+import { Moreha } from './moreha'
 import { DailyCare, SpaceTourism, Findy, FlightApp } from './apps'
 import { Where, Invacion, Anubis, Bilbo } from './games'
 
@@ -16,6 +17,7 @@ export default {
   leyendas: Leyendas,
   avp: Avp,
   novena: Novena,
+  moreha: Moreha,
   radar: Radar,
   tree3: Tree3,
   machine: Machine,

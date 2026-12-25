@@ -428,6 +428,7 @@ function Studio({ initial }) {
                       {item.title}
                       <small>
                         {categories[item.category][0]} · {item.year}
+                        {item.archived ? ' · Archivo' : ''}
                         {item.hidden ? ' · Oculto' : ''}
                       </small>
                     </span>
@@ -474,6 +475,53 @@ function Studio({ initial }) {
                   {field(p, 'tools', 'Herramientas')}
                 </div>
                 {text('description', 'Descripción', true, p)}
+                <label>
+                  Lugar
+                  <select
+                    value={p.archived ? 'archive' : ''}
+                    onChange={(e) =>
+                      edit(() => {
+                        if (e.target.value) p.archived = true
+                        else delete p.archived
+                      })
+                    }
+                  >
+                    <option value=''>Destacados</option>
+                    <option value='archive'>Archivo</option>
+                  </select>
+                </label>
+                {p.credit ? (
+                  text('credit', 'Quién hizo qué', true, p)
+                ) : (
+                  <button className='btn' onClick={() => edit(() => (p.credit = emptyText()))}>
+                    <Plus />
+                    Añadir quién hizo qué
+                  </button>
+                )}
+                {p.study ? (
+                  <>
+                    {text('problem', 'El problema', true, p.study)}
+                    {text('decision', 'Lo que decidí', true, p.study)}
+                    {text('result', 'El resultado', true, p.study)}
+                  </>
+                ) : (
+                  <button
+                    className='btn'
+                    onClick={() =>
+                      edit(
+                        () =>
+                          (p.study = {
+                            problem: emptyText(),
+                            decision: emptyText(),
+                            result: emptyText(),
+                          }),
+                      )
+                    }
+                  >
+                    <Plus />
+                    Añadir caso
+                  </button>
+                )}
                 {field(p, 'demo', 'Enlace al proyecto o YouTube')}
                 {field(p, 'repo', 'Repositorio')}
               </section>
@@ -514,15 +562,44 @@ function Studio({ initial }) {
                     />
                     <div className='pair'>
                       {field(entry, 'title', 'Organización')}
-                      {field(entry, 'date', 'Periodo')}
+                      <label>
+                        Sección
+                        <select
+                          value={entry.group || 'work'}
+                          onChange={(e) => edit(() => (entry.group = e.target.value))}
+                        >
+                          <option value='work'>Desarrollo</option>
+                          <option value='other'>Otra experiencia</option>
+                          <option value='study'>Formación</option>
+                        </select>
+                      </label>
                     </div>
+                    {text('date', 'Periodo', false, entry)}
                     {text('detail', 'Cargo o título', false, entry)}
+                    {entry.note ? (
+                      text('note', 'Qué hiciste', true, entry)
+                    ) : (
+                      <button
+                        className='btn'
+                        onClick={() => edit(() => (entry.note = emptyText()))}
+                      >
+                        <Plus />
+                        Añadir qué hiciste
+                      </button>
+                    )}
                   </div>
                 ))}
                 <button
                   className='btn'
                   onClick={() =>
-                    edit(() => data.timeline.push({ title: '', detail: emptyText(), date: '' }))
+                    edit(() =>
+                      data.timeline.push({
+                        group: 'work',
+                        title: '',
+                        detail: emptyText(),
+                        date: emptyText(),
+                      }),
+                    )
                   }
                 >
                   <Plus />

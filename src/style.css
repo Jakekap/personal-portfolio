@@ -2107,3 +2107,40 @@ footer .base {
     animation-iteration-count: 4;
   }
 }
+.period {
+  margin-top: 44px;
+}
+.period h3 {
+  font-size: clamp(22px, 1.9vw, 34px);
+  font-weight: 560;
+  letter-spacing: -0.03em;
+  margin-bottom: 16px;
+}
+.period .timeline {
+  align-items: flex-start;
+}
+.period .timeline > div {
+  min-width: 0;
+}
+.profile .timeline p {
+  font-size: clamp(16px, 1.1vw, 20px);
+  letter-spacing: -0.01em;
+  line-height: 1.5;
+  margin-top: 10px;
+  max-width: 60ch;
+}
+.toArchive {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  margin-top: 36px;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  font-size: clamp(18px, 1.4vw, 26px);
+}
+.toArchive:hover {
+  color: var(--accent);
+}
